@@ -460,3 +460,14 @@ textarea {
   line-height: 1.2;
   color: var(--anggur);
 }
+
+/* Partikel efek di /wall: posisi tujuan lewat --dx, --dy, --rot (diatur di wall/motion.js) */
+@keyframes fx-terbang {
+  from { transform: translate(0px, 0px) rotate(0deg) scale(0); }
+  to { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(1); }
+}
+
+@keyframes fx-pudar {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}

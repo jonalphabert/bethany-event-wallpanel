@@ -198,7 +198,6 @@ class WallStage extends Component {
     this.setState((s) => ({ effects: s.effects.concat([makeFx(cmd, side, id)]) }));
     this.later(FX_TIMELINE.naik, () => setPhase('naik'));
     this.later(FX_TIMELINE.ledak, () => setPhase('ledak'));
-    this.later(FX_TIMELINE.pudar, () => setPhase('pudar'));
     this.later(FX_TIMELINE.turun, () => setPhase('turun'));
     this.later(FX_TIMELINE.selesai, () => {
       this.setState((s) => ({ effects: s.effects.filter((x) => x.id !== id) }));

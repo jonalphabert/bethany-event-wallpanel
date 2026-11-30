@@ -65,58 +65,80 @@ export const EFEK_LABEL = {
 
 export const FX_W = 280;
 export const FX_H = 600;
-// Lini waktu satu efek (ms sejak muncul)
-export const FX_TIMELINE = { naik: 40, ledak: 560, pudar: 1800, turun: 3900, selesai: 4400 };
+// Lama efek aktif di layar (ms): partikel terus keluar sampai partikel terakhir hilang
+export const FX_AKTIF = 3000;
+// Lini waktu satu efek (ms sejak muncul): boneka naik, efek aktif FX_AKTIF ms, lalu boneka turun
+const T_LEDAK = 560;
+export const FX_TIMELINE = { naik: 40, ledak: T_LEDAK, turun: T_LEDAK + FX_AKTIF, selesai: T_LEDAK + FX_AKTIF + 500 };
 
 const WARNA_CONFETTI = ['#D6B779', '#B5485F', '#FFF5E3', '#7FC4A4', '#E8C9D0'];
-const TR_TERBANG = 'transform 1500ms cubic-bezier(0.12, 0.7, 0.3, 1)';
+const EASE_TERBANG = 'cubic-bezier(0.12, 0.7, 0.3, 1)';
 const rand = (a, b) => a + Math.random() * (b - a);
 
+// delay: kapan partikel mulai (ms sejak ledak); fly: lama terbang;
+// fadeAt / fade: kapan mulai memudar (relatif ke delay) dan berapa lama
 function part(kind, w, h, color, dx, dy, rot, extra = {}) {
   return {
-    kind, w, h, color, x0: 0, y0: 0, dx, dy, rot, round: false, opLedak: 1,
-    trLedak: TR_TERBANG, trPudar: `${TR_TERBANG}, opacity 700ms ease-in`, ...extra
+    kind, w, h, color, x0: 0, y0: 0, dx, dy, rot, round: false,
+    delay: 0, fly: 1300, ease: EASE_TERBANG, fadeAt: 600, fade: 600, ...extra
   };
+}
+
+// Waktu mulai tiap gelombang, dibagi rata supaya gelombang terakhir selesai tepat di akhir FX_AKTIF
+function waves(count, life) {
+  const last = Math.max(0, FX_AKTIF - life);
+  return Array.from({ length: count }, (_, i) => (count === 1 ? 0 : Math.round((last * i) / (count - 1))));
 }
 
 export function makeParts(type) {
   const out = [];
   if (type === 'kembangapi') {
-    out.push(part('roket', 6, 24, '#F2DDA8', 0, -380, 0, {
-      round: true, opLedak: 0,
-      trLedak: 'transform 500ms cubic-bezier(0.2, 0.6, 0.4, 1), opacity 120ms linear 480ms', trPudar: 'none'
-    }));
-    for (let i = 0; i < 18; i++) {
-      const a = (i / 18) * Math.PI * 2;
-      const r = rand(90, 140);
-      const s = rand(8, 13);
-      const tr = 'transform 900ms cubic-bezier(0.1, 0.8, 0.3, 1) 500ms';
-      out.push(part('percik', s, s, ['#D6B779', '#FFF5E3', '#E8C9D0'][i % 3], Math.cos(a) * r, Math.sin(a) * r, 0, {
-        y0: -380, round: true, trLedak: tr, trPudar: `${tr}, opacity 800ms ease-in 200ms`
+    // Tiga kembang api berurutan: roket naik 500ms, lalu percikan menyebar dan pudar (total 1500ms)
+    waves(3, 1500).forEach((d, k) => {
+      const rx = [-50, 40, -10][k] ?? 0;
+      const ry = -rand(340, 400);
+      out.push(part('roket', 6, 24, '#F2DDA8', rx, ry, 0, {
+        round: true, delay: d, fly: 500, ease: 'cubic-bezier(0.2, 0.6, 0.4, 1)', fadeAt: 480, fade: 120
       }));
-    }
+      for (let i = 0; i < 18; i++) {
+        const a = (i / 18) * Math.PI * 2;
+        const r = rand(90, 140);
+        const s = rand(8, 13);
+        out.push(part('percik', s, s, ['#D6B779', '#FFF5E3', '#E8C9D0'][i % 3], Math.cos(a) * r, Math.sin(a) * r, 0, {
+          x0: rx, y0: ry, round: true, delay: d + 500, fly: 900, ease: 'cubic-bezier(0.1, 0.8, 0.3, 1)', fadeAt: 200, fade: 800
+        }));
+      }
+    });
     return out;
   }
   if (type === 'lilin') {
-    for (let i = 0; i < 12; i++) {
+    // Cahaya naik satu per satu sepanjang FX_AKTIF
+    const n = 18;
+    const life = 1300;
+    for (let i = 0; i < n; i++) {
       const g = rand(8, 14);
-      const tr = `transform 2400ms cubic-bezier(0.2, 0.6, 0.4, 1) ${i * 90}ms`;
       out.push(part('cahaya', g, g, i % 2 ? '#F2DDA8' : '#D6B779', rand(-70, 70), rand(-420, -220), 0, {
-        round: true, trLedak: tr, trPudar: `${tr}, opacity 1000ms ease-in`
+        round: true, delay: Math.round(((FX_AKTIF - life) * i) / (n - 1)), fly: life,
+        ease: 'cubic-bezier(0.2, 0.6, 0.4, 1)', fadeAt: 500, fade: 800
       }));
     }
     return out;
   }
-  const n = type === 'confetti' ? 22 : type === 'bintang' ? 14 : 9;
-  for (let i = 0; i < n; i++) {
-    let w;
-    let h;
-    let color;
-    if (type === 'confetti') { w = rand(10, 18); h = rand(6, 10); color = WARNA_CONFETTI[i % WARNA_CONFETTI.length]; }
-    else if (type === 'bintang') { w = h = rand(18, 34); color = i % 3 ? '#D6B779' : '#FFF5E3'; }
-    else { w = h = rand(22, 32); color = '#D6B779'; }
-    out.push(part(type, w, h, color, rand(-120, 120), rand(-440, -200), rand(-600, 600)));
-  }
+  // Confetti, hujan bintang, lonceng: tiga semburan berurutan
+  const n = type === 'confetti' ? 16 : type === 'bintang' ? 10 : 7;
+  waves(3, 1200).forEach((d) => {
+    for (let i = 0; i < n; i++) {
+      let w;
+      let h;
+      let color;
+      if (type === 'confetti') { w = rand(10, 18); h = rand(6, 10); color = WARNA_CONFETTI[i % WARNA_CONFETTI.length]; }
+      else if (type === 'bintang') { w = h = rand(18, 34); color = i % 3 ? '#D6B779' : '#FFF5E3'; }
+      else { w = h = rand(22, 32); color = '#D6B779'; }
+      out.push(part(type, w, h, color, rand(-120, 120), rand(-440, -200), rand(-600, 600), {
+        delay: d + Math.round(rand(0, 150))
+      }));
+    }
+  });
   return out;
 }
 
@@ -137,9 +159,8 @@ export function makeFx(cmd, side, id, phase = 'awal') {
 /** Gaya boneka, label nama, dan partikel untuk satu efek pada fasenya sekarang. */
 export function fxStyles(e, reduced) {
   const ph = e.phase;
-  const up = ph === 'naik' || ph === 'ledak' || ph === 'pudar';
-  const burst = ph === 'ledak' || ph === 'pudar' || ph === 'turun';
-  const tagOn = ph === 'ledak' || ph === 'pudar';
+  const up = ph === 'naik' || ph === 'ledak';
+  const tagOn = ph === 'ledak';
   let charTr = 'none';
   if (ph === 'naik') charTr = reduced ? 'opacity 400ms ease' : 'transform 520ms cubic-bezier(0.34, 1.56, 0.64, 1)';
   if (ph === 'turun') charTr = reduced ? 'opacity 400ms ease' : 'transform 420ms cubic-bezier(0.5, 0, 0.75, 0)';
@@ -157,7 +178,8 @@ export function fxStyles(e, reduced) {
       transform: tagOn || reduced ? 'translateY(0px) scale(1)' : 'translateY(16px) scale(0.85)',
       transition: 'opacity 300ms ease 150ms, transform 360ms cubic-bezier(0.34, 1.56, 0.64, 1) 150ms'
     },
-    parts: reduced ? [] : e.parts.map((p) => {
+    // Partikel hanya ada selama fase ledak; tiap partikel dianimasikan oleh keyframe fx-terbang dan fx-pudar (styles.css)
+    parts: reduced || ph !== 'ledak' ? [] : e.parts.map((p) => {
       const isIcon = p.kind === 'bintang' || p.kind === 'lonceng';
       const glow = p.kind === 'percik' || p.kind === 'cahaya' || p.kind === 'roket';
       return {
@@ -172,9 +194,10 @@ export function fxStyles(e, reduced) {
           borderRadius: p.round ? '999px' : '2px',
           background: isIcon ? 'transparent' : p.color,
           boxShadow: glow ? `0 0 14px ${p.color}` : 'none',
-          transform: burst ? `translate(${p.dx}px, ${p.dy}px) rotate(${p.rot}deg) scale(1)` : 'translate(0px, 0px) rotate(0deg) scale(0)',
-          opacity: ph === 'pudar' || ph === 'turun' ? 0 : burst ? p.opLedak : 1,
-          transition: ph === 'ledak' ? p.trLedak : ph === 'pudar' ? p.trPudar : 'none'
+          '--dx': `${p.dx}px`,
+          '--dy': `${p.dy}px`,
+          '--rot': `${p.rot}deg`,
+          animation: `fx-terbang ${p.fly}ms ${p.ease} ${p.delay}ms both, fx-pudar ${p.fade}ms ease-in ${p.delay + p.fadeAt}ms both`
         }
       };
     })
