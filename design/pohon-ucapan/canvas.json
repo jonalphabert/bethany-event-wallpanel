@@ -1,0 +1,21 @@
+{
+  "v": 3,
+  "createdOnFiles": {"v": 1, "at": "2026-11-23T11:00:00Z"},
+  "title": "Salam Natal · Pohon Ucapan",
+  "launch": {"view": "canvas"},
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {"x": 0, "y": 0, "w": 1920, "h": 1080, "title": "/wall · Pohon Ucapan (interaktif)", "is_interactive": true},
+    "Wall-Bintang.dc.html": {"x": 2000, "y": 0, "w": 1920, "h": 1080, "title": "/wall · Bintang menyala di ucapan ke-40"},
+    "Kirim.dc.html": {"x": 0, "y": 1480, "w": 390, "h": 844, "title": "/kirim · Formulir + warna ornamen (interaktif)", "is_interactive": true},
+    "Kirim-Terkirim.dc.html": {"x": 470, "y": 1480, "w": 390, "h": 844, "title": "/kirim · Ornamen sudah tergantung"}
+  },
+  "order": ["Main.dc.html", "Wall-Bintang.dc.html", "Kirim.dc.html", "Kirim-Terkirim.dc.html"],
+  "notes": {
+    "t1": {"x": 0, "y": -300, "text": "Wallpanel LED · Pohon Ucapan  /wall", "kind": "title1", "maxW": 3920},
+    "s1": {"x": 4000, "y": 0, "w": 560, "size": "m", "fill": "green", "text": "Cara kerja\n• Setiap ucapan baru dari Socket.IO turun dari atas seperti kepingan salju, lalu menggantung di pohon sebagai ornamen dengan warna pilihan pengirim.\n• Kartu ucapan tampil bergiliran di kanan: turun dari atas 450 ms → diam 5 detik → memudar 350 ms. Posisi kartu tetap.\n• Ornamen milik kartu yang sedang tampil diberi cincin krem, supaya jemaat tahu ornamen mana yang sedang dibacakan.\n• Pada ucapan ke-40, Bintang Betlehem di puncak pohon menyala.\n• Antrean sama seperti versi sebelumnya: pesan baru dulu sesuai urutan, lalu perulangan koleksi.\n• Reduced motion: ornamen memudar di tempat, salju dimatikan, kartu tanpa gerak vertikal.\n• Tweak: mode (demo / bintang), salju, kurangiGerak."},
+    "t2": {"x": 0, "y": 1180, "text": "Ponsel · Kirim ucapan  /kirim", "kind": "title1", "maxW": 860},
+    "s2": {"x": 940, "y": 1480, "w": 420, "size": "m", "fill": "green", "text": "Tambahan di /kirim\n• Pilihan “Warna ornamen”: Emas, Merah, Krem (radio, emas terpilih awal).\n• Setelah terkirim, ponsel memperlihatkan ornamen pilihan dan nomornya, misalnya “Ornamen emasmu yang ke-27 sudah tergantung di pohon.” Nomor diambil dari ack server.\n• Alur mengirim, terkunci, dan coba lagi sama seperti kanvas Salam Natal."}
+  },
+  "designSystems": []
+}

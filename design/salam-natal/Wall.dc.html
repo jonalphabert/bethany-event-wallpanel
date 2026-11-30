@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Wallpanel Salam Natal</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&amp;family=Lora:wght@600&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #123B32; font-family: 'DM Sans', system-ui, sans-serif; color: #123B32;">
+
+  <svg style="position: absolute; left: 0; top: 0;" width="760" height="560" viewBox="0 0 760 560" aria-hidden="true">
+    <defs>
+      <g id="wall-branch">
+        <path d="M0 0 Q150 -14 300 -6" fill="none" stroke="#3A7560" stroke-width="4" stroke-linecap="round"></path>
+        <path d="M15 -1.3 l24 -34 M15 -1.3 l24 34 M30 -2.6 l24 -34 M30 -2.6 l24 34 M45 -3.7 l24 -34 M45 -3.7 l24 34 M60 -4.7 l24 -34 M60 -4.7 l24 34 M75 -5.6 l24 -34 M75 -5.6 l24 34 M90 -6.4 l24 -34 M90 -6.4 l24 34 M105 -7.1 l24 -34 M105 -7.1 l24 34 M120 -7.7 l22 -28 M120 -7.7 l22 28 M135 -8.1 l22 -28 M135 -8.1 l22 28 M150 -8.5 l22 -28 M150 -8.5 l22 28 M165 -8.7 l22 -28 M165 -8.7 l22 28 M180 -8.9 l22 -28 M180 -8.9 l22 28 M195 -8.9 l22 -28 M195 -8.9 l22 28 M210 -8.8 l18 -22 M210 -8.8 l18 22 M225 -8.6 l18 -22 M225 -8.6 l18 22 M240 -8.3 l18 -22 M240 -8.3 l18 22 M255 -7.9 l18 -22 M255 -7.9 l18 22 M270 -7.4 l12 -14 M270 -7.4 l12 14 M285 -6.7 l12 -14 M285 -6.7 l12 14 M298 -6 l16 0" fill="none" stroke="#2F6A55" stroke-width="3" stroke-linecap="round"></path>
+      </g>
+      <g id="wall-corner">
+        <use href="#wall-branch" transform="translate(-40,150) rotate(52) scale(0.9)"></use>
+        <use href="#wall-branch" transform="translate(30,-20) rotate(68) scale(1.5)"></use>
+        <use href="#wall-branch" transform="translate(-30,20) rotate(34) scale(1.05)"></use>
+        <use href="#wall-branch" transform="translate(-20,40) rotate(3) scale(1.4)"></use>
+        <circle cx="72" cy="72" r="8" fill="#D6B779"></circle>
+        <circle cx="90" cy="86" r="6" fill="#D6B779"></circle>
+        <circle cx="66" cy="94" r="5" fill="#C9A866"></circle>
+        <circle cx="520" cy="30" r="2.5" fill="#D6B779" opacity="0.6"></circle>
+        <circle cx="610" cy="74" r="2" fill="#D6B779" opacity="0.5"></circle>
+        <circle cx="96" cy="470" r="2.5" fill="#D6B779" opacity="0.55"></circle>
+      </g>
+    </defs>
+    <use href="#wall-corner"></use>
+  </svg>
+  <svg style="position: absolute; right: 0; bottom: 0; transform: rotate(180deg);" width="760" height="560" viewBox="0 0 760 560" aria-hidden="true">
+    <use href="#wall-corner"></use>
+  </svg>
+
+  <div aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none;">
+    <sc-for list="{{effects}}" as="e" hint-placeholder-count="0">
+      <div style="{{e.wrap}}">
+        <sc-for list="{{e.parts}}" as="p" hint-placeholder-count="0">
+          <div style="{{p.style}}">
+            <sc-if value="{{p.isStar}}" hint-placeholder-val="{{ false }}">
+              <svg width="100%" height="100%" viewBox="0 0 100 100"><polygon points="50,4 52.3,44.46 66.97,33.03 55.54,47.7 96,50 55.54,52.3 66.97,66.97 52.3,55.54 50,96 47.7,55.54 33.03,66.97 44.46,52.3 4,50 44.46,47.7 33.03,33.03 47.7,44.46" fill="{{p.color}}"></polygon></svg>
+            </sc-if>
+            <sc-if value="{{p.isBell}}" hint-placeholder-val="{{ false }}">
+              <svg width="100%" height="100%" viewBox="0 0 24 24"><path d="M6 16 V11 a6 6 0 0 1 12 0 v5 l1.5 2 h-15 z" fill="{{p.color}}"></path><circle cx="12" cy="20.3" r="2" fill="#A88B4F"></circle></svg>
+            </sc-if>
+          </div>
+        </sc-for>
+
+        <div style="position: absolute; left: 0; right: 0; bottom: 150px; display: flex; justify-content: center;">
+          <div style="{{e.tag}}">
+            <span style="font-size: 26px; font-weight: 700; line-height: 1.2; color: #123B32;">{{e.name}}</span>
+            <span style="font-size: 19px; font-weight: 500; line-height: 1.2; color: #842D40;">{{e.label}}</span>
+          </div>
+        </div>
+
+        <div style="{{e.char}}">
+          <sc-if value="{{e.isBulat}}" hint-placeholder-val="{{ false }}">
+            <svg style="overflow: visible;" width="120" height="130" viewBox="0 0 120 130">
+              <path d="M22 80 L4 54 M98 80 L116 54" stroke="#FFF5E3" stroke-width="5" stroke-linecap="round"></path>
+              <circle cx="60" cy="10" r="5" fill="none" stroke="#D6B779" stroke-width="3"></circle>
+              <rect x="50" y="14" width="20" height="13" rx="2" fill="#D6B779"></rect>
+              <circle cx="60" cy="78" r="50" fill="#842D40"></circle>
+              <circle cx="40" cy="50" r="9" fill="#FFFFFF" opacity="0.2"></circle>
+              <circle cx="45" cy="66" r="5.5" fill="#FFF5E3"></circle>
+              <circle cx="75" cy="66" r="5.5" fill="#FFF5E3"></circle>
+              <circle cx="35" cy="84" r="6" fill="#D6B779" opacity="0.55"></circle>
+              <circle cx="85" cy="84" r="6" fill="#D6B779" opacity="0.55"></circle>
+              <path d="M46 84 Q60 99 74 84" fill="none" stroke="#FFF5E3" stroke-width="4" stroke-linecap="round"></path>
+            </svg>
+          </sc-if>
+          <sc-if value="{{e.isSegitiga}}" hint-placeholder-val="{{ false }}">
+            <svg style="overflow: visible;" width="120" height="130" viewBox="0 0 120 130">
+              <path d="M30 90 L8 64 M90 90 L112 64" stroke="#FFF5E3" stroke-width="5" stroke-linecap="round"></path>
+              <path d="M60 20 L110 124 Q60 114 10 124 Z" fill="#4E9A7C" stroke="#4E9A7C" stroke-width="8" stroke-linejoin="round"></path>
+              <g transform="translate(46,0) scale(0.28)"><polygon points="50,4 52.3,44.46 66.97,33.03 55.54,47.7 96,50 55.54,52.3 66.97,66.97 52.3,55.54 50,96 47.7,55.54 33.03,66.97 44.46,52.3 4,50 44.46,47.7 33.03,33.03 47.7,44.46" fill="#D6B779"></polygon></g>
+              <circle cx="49" cy="78" r="5.5" fill="#FFF5E3"></circle>
+              <circle cx="71" cy="78" r="5.5" fill="#FFF5E3"></circle>
+              <circle cx="40" cy="94" r="5.5" fill="#D6B779" opacity="0.55"></circle>
+              <circle cx="80" cy="94" r="5.5" fill="#D6B779" opacity="0.55"></circle>
+              <path d="M49 94 Q60 106 71 94" fill="none" stroke="#FFF5E3" stroke-width="4" stroke-linecap="round"></path>
+              <circle cx="36" cy="114" r="3.5" fill="#D6B779"></circle>
+              <circle cx="60" cy="117" r="3.5" fill="#B5485F"></circle>
+              <circle cx="84" cy="114" r="3.5" fill="#D6B779"></circle>
+            </svg>
+          </sc-if>
+          <sc-if value="{{e.bellSwing}}" hint-placeholder-val="{{ false }}">
+            <svg style="position: absolute; left: 94px; top: 8px; overflow: visible;" width="44" height="48" viewBox="0 0 44 48">
+              <g>
+                <animateTransform attributeName="transform" type="rotate" values="-22 22 4;22 22 4;-22 22 4" dur="0.6s" repeatCount="indefinite"></animateTransform>
+                <circle cx="22" cy="5" r="4" fill="none" stroke="#D6B779" stroke-width="2.5"></circle>
+                <path d="M8 34 V22 a14 14 0 0 1 28 0 v12 l4 5 h-36 z" fill="#D6B779"></path>
+                <circle cx="22" cy="43" r="4.5" fill="#A88B4F"></circle>
+              </g>
+            </svg>
+          </sc-if>
+          <sc-if value="{{e.candleAnim}}" hint-placeholder-val="{{ false }}">
+            <svg style="position: absolute; left: 96px; top: -14px; overflow: visible;" width="44" height="64" viewBox="0 0 44 64">
+              <circle cx="22" cy="16" r="18" fill="#F2DDA8" opacity="0.22"><animate attributeName="r" values="18;15;19;18" dur="0.9s" repeatCount="indefinite"></animate></circle>
+              <ellipse cx="22" cy="16" rx="6" ry="10" fill="#F2DDA8"><animate attributeName="ry" values="10;8;11;10" dur="0.9s" repeatCount="indefinite"></animate></ellipse>
+              <ellipse cx="22" cy="19" rx="3" ry="5" fill="#D6B779"></ellipse>
+              <path d="M22 26 V30" stroke="#123B32" stroke-width="2"></path>
+              <rect x="15" y="30" width="14" height="30" rx="2" fill="#FFF5E3"></rect>
+              <path d="M15 35 h14" stroke="#D6B779" stroke-width="2"></path>
+            </svg>
+          </sc-if>
+          <sc-if value="{{e.candleStatic}}" hint-placeholder-val="{{ false }}">
+            <svg style="position: absolute; left: 96px; top: -14px; overflow: visible;" width="44" height="64" viewBox="0 0 44 64">
+              <circle cx="22" cy="16" r="18" fill="#F2DDA8" opacity="0.22"></circle>
+              <ellipse cx="22" cy="16" rx="6" ry="10" fill="#F2DDA8"></ellipse>
+              <ellipse cx="22" cy="19" rx="3" ry="5" fill="#D6B779"></ellipse>
+              <path d="M22 26 V30" stroke="#123B32" stroke-width="2"></path>
+              <rect x="15" y="30" width="14" height="30" rx="2" fill="#FFF5E3"></rect>
+              <path d="M15 35 h14" stroke="#D6B779" stroke-width="2"></path>
+            </svg>
+          </sc-if>
+          <sc-if value="{{e.bellStatic}}" hint-placeholder-val="{{ false }}">
+            <svg style="position: absolute; left: 94px; top: 8px; overflow: visible;" width="44" height="48" viewBox="0 0 44 48">
+              <circle cx="22" cy="5" r="4" fill="none" stroke="#D6B779" stroke-width="2.5"></circle>
+              <path d="M8 34 V22 a14 14 0 0 1 28 0 v12 l4 5 h-36 z" fill="#D6B779"></path>
+              <circle cx="22" cy="43" r="4.5" fill="#A88B4F"></circle>
+            </svg>
+          </sc-if>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+
+  <section aria-live="polite" style="position: absolute; left: 310px; top: 140px; width: 1300px; height: 800px;">
+    <div aria-hidden="true" style="{{deep}}"></div>
+
+    <sc-for list="{{cards}}" as="card" hint-placeholder-count="2">
+      <div aria-hidden="{{card.hidden}}" style="{{card.motion}}">
+        <div style="position: relative; width: 100%; height: 100%; box-sizing: border-box; padding: 132px 110px 96px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #FFF5E3; border-radius: 6px; box-shadow: 0 30px 70px rgba(0, 0, 0, 0.36);">
+          <div style="position: absolute; top: 24px; right: 24px; bottom: 24px; left: 24px; border: 2px solid rgba(214, 183, 121, 0.7); border-radius: 2px; pointer-events: none;"></div>
+
+          <svg style="position: absolute; top: -54px; left: 50%; margin-left: -54px; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.22));" width="108" height="108" viewBox="0 0 112 112" aria-hidden="true">
+            <circle cx="56" cy="56" r="49" fill="#D6B779" stroke="#D6B779" stroke-width="10" stroke-dasharray="0 10.26" stroke-linecap="round"></circle>
+            <circle cx="56" cy="56" r="40" fill="none" stroke="#A88B4F" stroke-width="1.5"></circle>
+            <circle cx="56" cy="56" r="35" fill="none" stroke="#A88B4F" stroke-width="0.75" opacity="0.7"></circle>
+            <g transform="translate(29,29) scale(0.54)"><polygon points="50,4 52.3,44.46 66.97,33.03 55.54,47.7 96,50 55.54,52.3 66.97,66.97 52.3,55.54 50,96 47.7,55.54 33.03,66.97 44.46,52.3 4,50 44.46,47.7 33.03,33.03 47.7,44.46" fill="#123B32"></polygon></g>
+          </svg>
+
+          <sc-if value="{{card.hasMsg}}" hint-placeholder-val="{{ true }}">
+            <figure style="margin: 0; width: 100%; max-width: 1080px; display: flex; flex-direction: column; align-items: center; gap: 44px; text-align: center;">
+              <blockquote style="margin: 0;">
+                <p style="margin: 0; font-family: 'Lora', Georgia, serif; font-weight: 600; font-size: 76px; line-height: 1.25; letter-spacing: -0.005em; color: #123B32; text-wrap: pretty; overflow-wrap: break-word; hyphens: none;">{{card.text}}</p>
+              </blockquote>
+              <figcaption style="font-family: 'DM Sans', system-ui, sans-serif; font-weight: 500; font-size: 42px; line-height: 1.2; color: #842D40; overflow-wrap: break-word;">— {{card.name}}</figcaption>
+            </figure>
+          </sc-if>
+
+          <sc-if value="{{card.isEmpty}}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 28px; text-align: center;">
+              <h1 style="margin: 0; font-family: 'Lora', Georgia, serif; font-weight: 600; font-size: 128px; line-height: 1.1; color: #123B32;">Selamat Natal</h1>
+              <p style="margin: 0; font-family: 'DM Sans', system-ui, sans-serif; font-weight: 500; font-size: 44px; line-height: 1.3; color: #4B5A53;">Bagikan ucapan Natalmu untuk jemaat.</p>
+            </div>
+          </sc-if>
+        </div>
+      </div>
+    </sc-for>
+  </section>
+
+  <sc-if value="{{showQueue}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 154px; bottom: 32px; display: flex; gap: 28px; font-size: 22px; font-weight: 500; color: #D6B779; font-variant-numeric: tabular-nums;">
+      <span>Fase: {{phaseLabel}}</span>
+      <span>Antrean baru: {{queueCount}}</span>
+      <span>Koleksi: {{total}}</span>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["demo","kosong","batas","efek"],"default":"demo"},"kurangiGerak":{"editor":"boolean","default":false},"tampilkanAntrean":{"editor":"boolean","default":false},"efekDemo":{"editor":"boolean","default":true},"$preview":{"width":1920,"height":1080}}'>
+// Diangkat 380 ms → diselipkan ke belakang 450 ms (kartu berikutnya maju) → Diam 5 s
+var T_ANGKAT = 380, T_SELIP = 450, T_DIAM = 5000, T_PUDAR = 350;
+var EASE_NAIK = 'cubic-bezier(0.45, 0, 0.55, 1)';
+var EASE_TURUN = 'cubic-bezier(0.22, 0.61, 0.36, 1)';
+// Kemiringan berganti kiri–kanan di setiap giliran (derajat).
+// Kartu depan hanya sedikit miring agar tetap nyaman dibaca; kartu belakang dan dasar berlawanan arah.
+var MIRING_DEPAN = [0, -1.2, 1, -0.8, 1.3, -1];
+var MIRING_BELAKANG = [2.6, -3.2, 3.4, -2.4, 3, -3.6];
+var MIRING_DASAR = [-2.2, 2.8, -3, 2.4, -2.6, 3.2];
+function miring(list, t) { return list[t % list.length]; }
+function posDepan(t) { return 'translateY(0px) scale(1) rotate(' + miring(MIRING_DEPAN, t) + 'deg)'; }
+function posBelakang(t) { return 'translateY(26px) scale(0.95) rotate(' + miring(MIRING_BELAKANG, t) + 'deg)'; }
+function posAngkat(t) { return 'translateY(-760px) scale(1) rotate(' + (miring(MIRING_BELAKANG, t + 1) * 0.8) + 'deg)'; }
+function posDasar(t) { return 'translateY(50px) scale(0.9) rotate(' + miring(MIRING_DASAR, t) + 'deg)'; }
+
+var KOLEKSI = [
+  { text: 'Kiranya damai Kristus memenuhi rumah kita dan menyertai setiap langkah di tahun yang baru.', name: 'Keluarga Daniel' },
+  { text: 'Terima kasih untuk setiap pelayan yang setia. Tuhan memberkati pelayanan kita bersama.', name: 'Ibu Ruth Simanjuntak' },
+  { text: 'Selamat Natal, jemaat terkasih! Kasih-Nya lahir untuk kita semua.', name: 'Persekutuan Pemuda' },
+  { text: 'Semoga sukacita Natal menguatkan setiap saudara yang sedang bergumul.', name: 'Bapak Yohanes' }
+];
+
+// Simulasi event Socket.IO 'ucapan:baru' (produksi: socket.on('ucapan:baru', m => this.receive([m])))
+var MASUK_DEMO = [
+  { at: 9000, items: [
+    { text: 'Imanuel, Allah beserta kita. Selamat Natal untuk semua keluarga!', name: 'Sekolah Minggu Kelas 3' },
+    { text: 'Damai di bumi, sukacita di hati. Tuhan Yesus memberkati.', name: 'Keluarga Tobing' }
+  ] },
+  { at: 40000, items: [
+    { text: 'Terang-Nya bersinar di tengah kita. Selamat Natal dan Tahun Baru!', name: 'Oma Lena' }
+  ] }
+];
+
+// Uji batas: ucapan tepat 100 karakter, nama tepat 40 karakter
+var BATAS = { text: 'Kiranya terang Natal menuntun setiap keluarga, menguatkan yang lelah, dan memulihkan hati yang luka.', name: 'Keluarga Besar Bapak Immanuel Situmorang' };
+
+var LABEL_FASE = { hold: 'Diam', lift: 'Diangkat', tuck: 'Diselipkan ke belakang', idle: 'Menunggu ucapan berikutnya' };
+
+// Efek "Ramaikan layar" — produksi: socket.on('efek', cmd => this.triggerEffect(cmd)), cmd = { type, name }
+var EFEK_LABEL = { confetti: 'mengirim confetti', bintang: 'mengirim hujan bintang', lonceng: 'membunyikan lonceng', kembangapi: 'menyalakan kembang api', lilin: 'menyalakan lilin' };
+var WARNA_CONFETTI = ['#D6B779', '#B5485F', '#FFF5E3', '#7FC4A4', '#E8C9D0'];
+var EFEK_DEMO = [
+  { at: 3500, type: 'confetti', name: 'Keluarga Daniel' },
+  { at: 5000, type: 'bintang', name: 'Ibu Ruth Simanjuntak' },
+  { at: 8500, type: 'kembangapi', name: 'Persekutuan Pemuda' },
+  { at: 10000, type: 'lilin', name: 'Bapak Yohanes' },
+  { at: 13000, type: 'lonceng', name: 'Sekolah Minggu Kelas 3' },
+  { at: 15000, type: 'confetti', name: 'Keluarga Tobing' }
+];
+var FX_W = 280, FX_H = 600;
+function rand(a, b) { return a + Math.random() * (b - a); }
+var TR_TERBANG = 'transform 1500ms cubic-bezier(0.12, 0.7, 0.3, 1)';
+// Satu partikel: asal (x0, y0) relatif terhadap puncak boneka, tujuan (dx, dy), transisi per fase
+function part(kind, w, h, color, dx, dy, rot, extra) {
+  return Object.assign({
+    kind: kind, w: w, h: h, color: color, x0: 0, y0: 0, dx: dx, dy: dy, rot: rot, round: false, opLedak: 1,
+    trLedak: TR_TERBANG, trPudar: TR_TERBANG + ', opacity 700ms ease-in'
+  }, extra || {});
+}
+function makeParts(type) {
+  var out = [], i;
+  if (type === 'kembangapi') {
+    // Roket naik ±380 px, lalu pecah menjadi percikan melingkar
+    out.push(part('roket', 6, 24, '#F2DDA8', 0, -380, 0, {
+      round: true, opLedak: 0,
+      trLedak: 'transform 500ms cubic-bezier(0.2, 0.6, 0.4, 1), opacity 120ms linear 480ms', trPudar: 'none'
+    }));
+    for (i = 0; i < 18; i++) {
+      var a = (i / 18) * Math.PI * 2, r = rand(90, 140), s = rand(8, 13);
+      var trP = 'transform 900ms cubic-bezier(0.1, 0.8, 0.3, 1) 500ms';
+      out.push(part('percik', s, s, ['#D6B779', '#FFF5E3', '#E8C9D0'][i % 3], Math.cos(a) * r, Math.sin(a) * r, 0, {
+        y0: -380, round: true, trLedak: trP, trPudar: trP + ', opacity 800ms ease-in 200ms'
+      }));
+    }
+    return out;
+  }
+  if (type === 'lilin') {
+    // Cahaya hangat naik perlahan, berurutan
+    for (i = 0; i < 12; i++) {
+      var g = rand(8, 14), trL = 'transform 2400ms cubic-bezier(0.2, 0.6, 0.4, 1) ' + (i * 90) + 'ms';
+      out.push(part('cahaya', g, g, i % 2 ? '#F2DDA8' : '#D6B779', rand(-70, 70), rand(-420, -220), 0, {
+        round: true, trLedak: trL, trPudar: trL + ', opacity 1000ms ease-in'
+      }));
+    }
+    return out;
+  }
+  var n = type === 'confetti' ? 22 : (type === 'bintang' ? 14 : 9);
+  for (i = 0; i < n; i++) {
+    var w, h, color;
+    if (type === 'confetti') { w = rand(10, 18); h = rand(6, 10); color = WARNA_CONFETTI[i % WARNA_CONFETTI.length]; }
+    else if (type === 'bintang') { w = h = rand(18, 34); color = i % 3 ? '#D6B779' : '#FFF5E3'; }
+    else { w = h = rand(22, 32); color = '#D6B779'; }
+    out.push(part(type, w, h, color, rand(-120, 120), rand(-440, -200), rand(-600, 600)));
+  }
+  return out;
+}
+
+var BASE = { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', transformOrigin: '50% 100%', willChange: 'transform, opacity, filter' };
+function look(pos, z, dim, op, tr) {
+  return Object.assign({}, BASE, { transform: pos, zIndex: z, filter: dim ? 'brightness(0.92)' : 'brightness(1)', opacity: op, transition: tr });
+}
+// t = nomor giliran; saat 'tuck' t sudah naik satu sehingga semua kartu bergerak ke kemiringan barunya
+function cardStyle(role, phase, reduced, t) {
+  var depan = role === 'front';
+  if (!reduced) {
+    if (phase === 'lift') return depan ? look(posAngkat(t), 3, false, 1, 'transform ' + T_ANGKAT + 'ms ' + EASE_NAIK) : look(posBelakang(t), 2, true, 1, 'none');
+    if (phase === 'tuck') {
+      var tr = 'transform ' + T_SELIP + 'ms ' + EASE_TURUN + ', filter ' + T_SELIP + 'ms ease';
+      return depan ? look(posBelakang(t), 1, true, 1, tr) : look(posDepan(t), 2, false, 1, tr);
+    }
+  } else {
+    // Reduced motion: kartu depan memudar, kartu berikutnya memudar masuk; kemiringan berganti tanpa gerak
+    if (phase === 'lift') return depan ? look(posDepan(t), 3, false, 0, 'opacity ' + T_PUDAR + 'ms ease-in') : look(posDepan(t + 1), 2, false, 0, 'none');
+    if (phase === 'tuck') return depan ? look(posBelakang(t), 1, true, 1, 'none') : look(posDepan(t), 2, false, 1, 'opacity ' + T_SELIP + 'ms ease-out');
+  }
+  return depan ? look(posDepan(t), 3, false, 1, 'none') : look(posBelakang(t), 2, true, 1, 'none');
+}
+function deepStyle(phase, reduced, t) {
+  return {
+    position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', zIndex: 0,
+    transformOrigin: '50% 100%', transform: posDasar(t),
+    background: '#E3D2B0', borderRadius: '6px', boxShadow: '0 20px 50px rgba(0, 0, 0, 0.3)',
+    transition: (phase === 'tuck' && !reduced) ? ('transform ' + T_SELIP + 'ms ' + EASE_TURUN) : 'none'
+  };
+}
+
+class Component extends DCLogic {
+  componentDidMount() {
+    this.timers = [];
+    this.mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    this.start();
+  }
+  componentDidUpdate(prev) {
+    if (prev.mode !== this.props.mode) this.start();
+  }
+  componentWillUnmount() { this.clear(); }
+  clear() { (this.timers || []).forEach(clearTimeout); this.timers = []; }
+  later(ms, fn) { this.timers.push(setTimeout(fn, ms)); }
+  mode() { return this.props.mode || 'demo'; }
+  reduced() { return !!this.props.kurangiGerak || !!(this.mq && this.mq.matches); }
+  initialCol() { var m = this.mode(); return m === 'kosong' ? [] : (m === 'batas' ? [BATAS] : KOLEKSI.slice()); }
+
+  start() {
+    this.clear();
+    this.fxQueue = [];
+    this.busy = { kiri: false, kanan: false };
+    this.fxId = 0;
+    var col = this.initialCol();
+    this.setState({ collection: col, pending: [], cursor: 0, slots: [col[0] || null, null], front: 0, phase: 'hold', turn: 0, effects: [] });
+    if (this.mode() === 'efek') {
+      // Bingkai diam untuk tinjauan desain: dua efek di tengah semburan
+      this.setState({ effects: [
+        this.makeFx({ type: 'confetti', name: 'Keluarga Daniel', char: 'bulat', left: 14, cx: 150 }, 'kiri', 1, 'ledak'),
+        this.makeFx({ type: 'kembangapi', name: 'Persekutuan Pemuda', char: 'segitiga', left: 1632, cx: 130 }, 'kanan', 2, 'ledak')
+      ] });
+      return;
+    }
+    this.later(T_DIAM, () => this.advance());
+    if (this.mode() === 'demo') MASUK_DEMO.forEach((b) => this.later(b.at, () => this.receive(b.items)));
+    if (this.mode() === 'demo' && this.props.efekDemo !== false) EFEK_DEMO.forEach((d) => this.later(d.at, () => this.triggerEffect(d)));
+  }
+
+  // Maksimal dua efek bersamaan, satu per sisi; sisanya antre sesuai urutan masuk
+  triggerEffect(cmd) { this.fxQueue.push(cmd); this.pumpFx(); }
+  pumpFx() {
+    var free = ['kiri', 'kanan'].filter((sd) => !this.busy[sd]);
+    while (free.length && this.fxQueue.length) {
+      var side = free.splice(Math.floor(Math.random() * free.length), 1)[0];
+      this.startFx(this.fxQueue.shift(), side);
+    }
+  }
+  startFx(cmd, side) {
+    var id = ++this.fxId;
+    this.busy[side] = true;
+    var e = this.makeFx(cmd, side, id, 'awal');
+    var setFx = (ph) => this.setState((s) => ({ effects: (s.effects || []).map((x) => (x.id === id ? Object.assign({}, x, { phase: ph }) : x)) }));
+    this.setState((s) => ({ effects: (s.effects || []).concat([e]) }));
+    this.later(40, () => setFx('naik'));
+    this.later(560, () => setFx('ledak'));
+    this.later(1800, () => setFx('pudar'));
+    this.later(3900, () => setFx('turun'));
+    this.later(4400, () => {
+      this.setState((s) => ({ effects: (s.effects || []).filter((x) => x.id !== id) }));
+      this.busy[side] = false;
+      this.pumpFx();
+    });
+  }
+  makeFx(cmd, side, id, phase) {
+    return {
+      id: id, type: cmd.type, name: cmd.name, side: side,
+      left: cmd.left != null ? cmd.left : (side === 'kiri' ? rand(8, 22) : rand(1628, 1636)),
+      cx: cmd.cx != null ? cmd.cx : rand(100, 180),
+      char: cmd.char || (Math.random() < 0.5 ? 'bulat' : 'segitiga'),
+      phase: phase,
+      parts: makeParts(cmd.type)
+    };
+  }
+  fxView(list, reduced) {
+    return (list || []).map((e) => {
+      var ph = e.phase;
+      var up = ph === 'naik' || ph === 'ledak' || ph === 'pudar';
+      var burst = ph === 'ledak' || ph === 'pudar' || ph === 'turun';
+      var tagOn = ph === 'ledak' || ph === 'pudar';
+      var charTr = 'none';
+      if (ph === 'naik') charTr = reduced ? 'opacity 400ms ease' : 'transform 520ms cubic-bezier(0.34, 1.56, 0.64, 1)';
+      if (ph === 'turun') charTr = reduced ? 'opacity 400ms ease' : 'transform 420ms cubic-bezier(0.5, 0, 0.75, 0)';
+      return {
+        name: e.name,
+        label: EFEK_LABEL[e.type],
+        isBulat: e.char === 'bulat',
+        isSegitiga: e.char === 'segitiga',
+        bellSwing: e.type === 'lonceng' && !reduced,
+        bellStatic: e.type === 'lonceng' && reduced,
+        candleAnim: e.type === 'lilin' && !reduced,
+        candleStatic: e.type === 'lilin' && reduced,
+        wrap: { position: 'absolute', left: e.left + 'px', bottom: '0px', width: FX_W + 'px', height: FX_H + 'px' },
+        char: {
+          position: 'absolute', left: (e.cx - 60) + 'px', bottom: '-6px', width: '120px', height: '130px',
+          transform: reduced ? 'none' : (up ? 'translateY(0px)' : 'translateY(170px)'),
+          opacity: reduced ? (up ? 1 : 0) : 1,
+          transition: charTr
+        },
+        tag: {
+          display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', maxWidth: '270px', boxSizing: 'border-box',
+          padding: '12px 18px', background: '#FFF5E3', borderRadius: '14px', boxShadow: '0 10px 24px rgba(0, 0, 0, 0.3)',
+          textAlign: 'center', fontFamily: "'DM Sans', system-ui, sans-serif", overflowWrap: 'break-word',
+          opacity: tagOn ? 1 : 0,
+          transform: tagOn || reduced ? 'translateY(0px) scale(1)' : 'translateY(16px) scale(0.85)',
+          transition: 'opacity 300ms ease 150ms, transform 360ms cubic-bezier(0.34, 1.56, 0.64, 1) 150ms'
+        },
+        parts: reduced ? [] : e.parts.map((p) => {
+          var isIcon = p.kind === 'bintang' || p.kind === 'lonceng';
+          var glow = p.kind === 'percik' || p.kind === 'cahaya' || p.kind === 'roket';
+          return {
+            isStar: p.kind === 'bintang',
+            isBell: p.kind === 'lonceng',
+            color: p.color,
+            style: {
+              position: 'absolute', left: (e.cx + p.x0 - p.w / 2) + 'px', top: (FX_H - 120 + p.y0) + 'px', width: p.w + 'px', height: p.h + 'px',
+              borderRadius: p.round ? '999px' : '2px',
+              background: isIcon ? 'transparent' : p.color,
+              boxShadow: glow ? ('0 0 14px ' + p.color) : 'none',
+              transform: burst ? ('translate(' + p.dx + 'px, ' + p.dy + 'px) rotate(' + p.rot + 'deg) scale(1)') : 'translate(0px, 0px) rotate(0deg) scale(0)',
+              opacity: (ph === 'pudar' || ph === 'turun') ? 0 : (burst ? p.opLedak : 1),
+              transition: ph === 'ledak' ? p.trLedak : (ph === 'pudar' ? p.trPudar : 'none')
+            }
+          };
+        })
+      };
+    });
+  }
+
+  advance() {
+    var s = this.state;
+    var current = s.slots[s.front];
+    var pending = s.pending.slice();
+    var cursor = s.cursor;
+    var next = null;
+    if (pending.length) {
+      next = pending.shift(); // pesan baru dulu, urut sesuai penerimaan
+    } else if (s.collection.length > 1) {
+      cursor = (cursor + 1) % s.collection.length; // lanjutkan perulangan koleksi
+      if (s.collection[cursor] === current) cursor = (cursor + 1) % s.collection.length;
+      next = s.collection[cursor];
+    }
+    if (!next) { this.setState({ phase: 'idle' }); return; } // satu ucapan: tetap tampil
+
+    var back = 1 - s.front;
+    var slots = s.slots.slice();
+    slots[back] = next; // kartu berikutnya sudah menunggu di belakang tumpukan
+    this.setState({ slots: slots, pending: pending, cursor: cursor, phase: 'lift' });
+    this.later(this.reduced() ? T_PUDAR : T_ANGKAT, () => {
+      this.setState({ phase: 'tuck', turn: (this.state.turn || 0) + 1 });
+      this.later(T_SELIP, () => {
+        this.setState({ front: back, phase: 'hold' });
+        this.later(T_DIAM, () => this.advance()); // 5 detik dihitung setelah kartu tiba di depan
+      });
+    });
+  }
+
+  receive(items) {
+    this.setState(
+      (s) => ({ collection: s.collection.concat(items), pending: s.pending.concat(items) }),
+      () => { if (this.state.phase === 'idle') this.advance(); }
+    );
+  }
+
+  renderVals() {
+    var s = this.state || {};
+    var slots = s.slots || [this.initialCol()[0] || null, null];
+    var front = s.front || 0;
+    var phase = s.phase || 'hold';
+    var turn = s.turn || 0;
+    var reduced = this.reduced();
+    var cards = [0, 1].map((i) => {
+      var msg = slots[i];
+      return {
+        motion: cardStyle(i === front ? 'front' : 'back', phase, reduced, turn),
+        hidden: i !== front,
+        hasMsg: !!msg,
+        isEmpty: !msg,
+        text: msg ? msg.text : '',
+        name: msg ? msg.name : ''
+      };
+    });
+    return {
+      cards: cards,
+      deep: deepStyle(phase, reduced, turn),
+      effects: this.fxView(s.effects, reduced),
+      showQueue: !!this.props.tampilkanAntrean,
+      phaseLabel: LABEL_FASE[phase] || '',
+      queueCount: (s.pending || []).length,
+      total: (s.collection || []).length
+    };
+  }
+}
+</script>
+</body>
+</html>

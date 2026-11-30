@@ -1,0 +1,28 @@
+{
+  "v": 3,
+  "createdOnFiles": {"v": 1, "at": "2026-11-23T10:00:00Z"},
+  "title": "Salam Natal",
+  "launch": {"view": "canvas"},
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {"x": 0, "y": 0, "w": 390, "h": 844, "title": "/kirim · Formulir (interaktif)", "is_interactive": true},
+    "Kirim-Mengirim.dc.html": {"x": 470, "y": 0, "w": 390, "h": 844, "title": "/kirim · Mengirim…"},
+    "Kirim-Terkirim.dc.html": {"x": 940, "y": 0, "w": 390, "h": 844, "title": "/kirim · Terkirim"},
+    "Kirim-Gagal.dc.html": {"x": 1410, "y": 0, "w": 390, "h": 844, "title": "/kirim · Gagal, coba lagi"},
+    "Kirim-Efek.dc.html": {"x": 1880, "y": 0, "w": 390, "h": 844, "title": "/kirim · Efek terkirim"},
+    "Wall.dc.html": {"x": 0, "y": 1244, "w": 1920, "h": 1080, "title": "/wall · Giliran kartu (interaktif)", "is_interactive": true},
+    "Wall-Kosong.dc.html": {"x": 2000, "y": 1244, "w": 1920, "h": 1080, "title": "/wall · Belum ada pesan"},
+    "Wall-Batas.dc.html": {"x": 4000, "y": 1244, "w": 1920, "h": 1080, "title": "/wall · Uji batas 100 / 40 karakter"},
+    "Wall-Efek.dc.html": {"x": 6000, "y": 1244, "w": 1920, "h": 1080, "title": "/wall · Efek sedang tampil (bingkai diam)"}
+  },
+  "order": ["Main.dc.html", "Kirim-Mengirim.dc.html", "Kirim-Terkirim.dc.html", "Kirim-Gagal.dc.html", "Kirim-Efek.dc.html", "Wall.dc.html", "Wall-Kosong.dc.html", "Wall-Batas.dc.html", "Wall-Efek.dc.html"],
+  "notes": {
+    "t1": {"x": 0, "y": -300, "text": "Halaman 1 · Kirim ucapan  /kirim", "kind": "title1", "maxW": 2270},
+    "s3": {"x": 2350, "y": 620, "w": 420, "size": "m", "fill": "orange", "text": "Efek “Ramaikan layar”\n• Muncul setelah ucapan terkirim: Confetti, Hujan bintang, Lonceng, Kembang api, Lilin.\n• Satu efek untuk setiap ucapan: ack ucapan membawa token sekali pakai, lalu socket.emit('efek', { token, tipe }). Server menolak token yang sudah dipakai.\n• Setelah dipilih, tombol terkunci dan tombol terpilih tetap berwarna merah anggur."},
+    "s1": {"x": 2350, "y": 0, "w": 420, "size": "m", "fill": "green", "text": "Formulir\n• Nama maks. 40 karakter, Ucapan maks. 100 karakter (maxlength + penghitung).\n• Saat ditekan, tombol menjadi “Mengirim…” dan terkunci agar tidak terkirim ganda.\n• “Terkirim” baru tampil setelah server mengonfirmasi (ack Socket.IO).\n• Jika gagal, isi formulir tetap ada dan tombol berubah menjadi “Coba lagi”.\n• Di artboard interaktif, nyalakan Tweak “simulasiGagal” untuk mencoba alur gagal."},
+    "t2": {"x": 0, "y": 944, "text": "Halaman 2 · Wallpanel LED  /wall", "kind": "title1", "maxW": 7920},
+    "s2": {"x": 0, "y": 2444, "w": 640, "size": "m", "fill": "green", "text": "Siklus kartu: tumpukan kartu\n• Kartu berikutnya sudah menunggu di belakang tumpukan (tepinya mengintip di bawah).\n• Diangkat 380 ms: kartu depan terangkat ke atas sambil sedikit miring.\n• Diselipkan 450 ms: kartu itu turun ke belakang tumpukan, sementara kartu berikutnya maju ke posisi depan yang sama.\n• Diam 5 detik penuh, dihitung setelah kartu baru tiba di depan. Latar tetap diam.\n• Kemiringan berganti kiri–kanan di setiap giliran: kartu depan ±1,3° (tetap mudah dibaca), kartu belakang dan dasar tumpukan ±2–3,6°, berlawanan arah supaya tepinya terlihat.\n• Reduced motion: kartu depan memudar, kartu berikutnya memudar masuk, tanpa gerak (Tweak “kurangiGerak”).\n\nAntrean\n• Pesan baru dari Socket.IO tampil setelah kartu aktif selesai, sesuai urutan diterima.\n• Setelah semua pesan baru tampil, perulangan koleksi dilanjutkan.\n• Jika baru ada satu ucapan, kartu tetap tampil sampai ucapan berikutnya datang.\n• Demo: dua pesan masuk bersamaan ±9 detik setelah dibuka, satu lagi ±40 detik."},
+    "s4": {"x": 720, "y": 2444, "w": 600, "size": "m", "fill": "orange", "text": "Efek di layar (socket.on('efek'))\n• Boneka bulat (ornamen) atau segitiga (cemara) muncul dari bawah, acak di sisi kiri atau kanan, di luar area kartu.\n• Naik 520 ms dengan pantulan → semburan 1,5 detik → label nama pengirim → turun lagi. Total ±4,4 detik.\n• Confetti: kertas warna-warni. Hujan bintang: bintang emas dan krem. Lonceng: boneka mengayun lonceng, lonceng kecil beterbangan. Kembang api: roket naik ±380 px lalu pecah jadi 18 percikan melingkar. Lilin: boneka memegang lilin yang berkedip, cahaya hangat naik perlahan.\n• Maksimal dua efek bersamaan (satu per sisi); sisanya antre sesuai urutan masuk.\n• Lapisan efek berada di bawah kartu, jadi teks ucapan tidak pernah tertutup.\n• Reduced motion: boneka dan nama hanya memudar, tanpa semburan.\n• Demo: efek muncul ±3,5 / 5 / 8,5 / 10 / 13 / 15 detik (Tweak “efekDemo”)."}
+  },
+  "designSystems": []
+}
