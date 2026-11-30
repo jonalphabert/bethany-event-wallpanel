@@ -64,27 +64,40 @@ export class UcapanStore {
   }
 }
 
-/** Token efek sekali pakai: satu ucapan = satu efek di layar. */
+/**
+ * Token efek per ucapan: boleh dipakai berkali-kali sampai kedaluwarsa,
+ * dengan jeda (cooldown) antar efek yang berlaku untuk semua jenis efek.
+ */
 export class EffectTokens {
-  constructor(ttlMs) {
+  constructor(ttlMs, cooldownMs) {
     this.ttlMs = ttlMs;
+    this.cooldownMs = cooldownMs;
     this.tokens = new Map();
   }
 
   issue(nama) {
     this.sweep();
     const token = randomUUID();
-    this.tokens.set(token, { nama, expiresAt: Date.now() + this.ttlMs });
+    this.tokens.set(token, { nama, expiresAt: Date.now() + this.ttlMs, lastUsedAt: 0 });
     return token;
   }
 
-  /** Mengembalikan nama pengirim dan menghapus token, atau null bila tidak berlaku. */
-  consume(token) {
+  /**
+   * Memakai token untuk satu efek.
+   * Hasil: { nama } bila boleh, { expired: true } bila token tidak berlaku,
+   * atau { retryInMs } bila masih dalam masa cooldown.
+   */
+  use(token) {
     const entry = typeof token === 'string' ? this.tokens.get(token) : undefined;
-    if (!entry) return null;
-    this.tokens.delete(token);
-    if (entry.expiresAt < Date.now()) return null;
-    return entry.nama;
+    const now = Date.now();
+    if (!entry || entry.expiresAt < now) {
+      if (entry) this.tokens.delete(token);
+      return { expired: true };
+    }
+    const wait = entry.lastUsedAt + this.cooldownMs - now;
+    if (wait > 0) return { retryInMs: wait };
+    entry.lastUsedAt = now;
+    return { nama: entry.nama };
   }
 
   sweep() {

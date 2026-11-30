@@ -9,7 +9,7 @@ import { validateUcapan } from './validate.js';
 
 const store = new UcapanStore(config.dataFile);
 await store.load();
-const tokens = new EffectTokens(config.effectTokenTtlMs);
+const tokens = new EffectTokens(config.effectTokenTtlMs, config.effectCooldownMs);
 
 const app = express();
 app.disable('x-powered-by');
@@ -66,10 +66,10 @@ io.on('connection', (socket) => {
     const item = store.add(result.value);
     const token = tokens.issue(item.nama);
     io.to(WALL_ROOM).emit('ucapan:baru', item);
-    ack({ ok: true, id: item.id, nomor: store.list().length, token });
+    ack({ ok: true, id: item.id, nomor: store.list().length, token, cooldownMs: config.effectCooldownMs });
   });
 
-  // Satu efek untuk setiap ucapan, memakai token sekali pakai
+  // Efek dari ponsel: boleh berkali-kali per ucapan, dengan jeda yang sama untuk semua jenis efek
   socket.on('efek:kirim', (payload, ack) => {
     if (typeof ack !== 'function') return;
     const tipe = payload?.tipe;
@@ -77,13 +77,17 @@ io.on('connection', (socket) => {
       ack({ ok: false, error: 'Efek tidak dikenal.' });
       return;
     }
-    const nama = tokens.consume(payload?.token);
-    if (!nama) {
-      ack({ ok: false, error: 'Efek untuk ucapan ini sudah dipakai.' });
+    const res = tokens.use(payload?.token);
+    if (res.expired) {
+      ack({ ok: false, expired: true, error: 'Waktu kirim efek untuk ucapan ini sudah habis.' });
       return;
     }
-    io.to(WALL_ROOM).emit('efek', { type: tipe, name: nama });
-    ack({ ok: true });
+    if (res.retryInMs) {
+      ack({ ok: false, retryInMs: res.retryInMs, error: 'Tunggu sebentar sebelum mengirim efek lagi.' });
+      return;
+    }
+    io.to(WALL_ROOM).emit('efek', { type: tipe, name: res.nama });
+    ack({ ok: true, cooldownMs: config.effectCooldownMs });
   });
 });
 

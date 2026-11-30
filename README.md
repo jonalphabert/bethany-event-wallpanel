@@ -2,7 +2,7 @@
 
 Ucapan Natal jemaat dari ponsel, tampil real-time di layar LED gereja.
 
-- **`/kirim`**: jemaat menulis nama (maks. 40 karakter) dan ucapan (maks. 100 karakter) dari ponsel, lalu bisa mengirim satu efek ke layar (Confetti, Hujan bintang, Lonceng, Kembang api, Lilin).
+- **`/kirim`**: jemaat menulis nama (maks. 40 karakter) dan ucapan (maks. 100 karakter) dari ponsel, lalu bisa mengirim efek ke layar (Confetti, Hujan bintang, Lonceng, Kembang api, Lilin) berkali-kali, dengan jeda 3 detik antar efek.
 - **`/wall`**: panggung 1920 × 1080 untuk layar LED. Ucapan tampil bergiliran sebagai tumpukan kartu, dan efek tampil sebagai boneka kecil di sisi kiri atau kanan layar beserta nama pengirimnya.
 
 Desain lengkapnya ada di [`design/`](design/README.md).
@@ -84,15 +84,16 @@ NODE_ENV=production npm start   # Express menyajikan client/dist di :3000
 | `PORT` | `3000` | Port HTTP |
 | `DATA_FILE` | `server/data/ucapan.json` | File penyimpanan ucapan. Kosongkan (`DATA_FILE=`) untuk menyimpan di memori saja |
 | `SEND_COOLDOWN_MS` | `5000` | Jeda minimal antar kiriman dari satu ponsel |
-| `EFFECT_TOKEN_TTL_MS` | `600000` | Masa berlaku token efek (10 menit) |
+| `EFFECT_TOKEN_TTL_MS` | `600000` | Masa berlaku token efek (10 menit). Selama berlaku, token bisa dipakai berkali-kali |
+| `EFFECT_COOLDOWN_MS` | `3000` | Jeda minimal antar efek dari satu ucapan, berlaku untuk semua jenis efek |
 | `CORS_ORIGIN` | `http://localhost:5173` | Origin Socket.IO saat development |
 
 ## Event Socket.IO
 
 | Arah | Event | Data |
 | --- | --- | --- |
-| Ponsel → server | `ucapan:kirim` | `{ nama, ucapan }` → ack `{ ok, id, nomor, token }` atau `{ ok: false, error }` |
-| Ponsel → server | `efek:kirim` | `{ token, tipe }` → ack `{ ok }`. Token hanya berlaku sekali |
+| Ponsel → server | `ucapan:kirim` | `{ nama, ucapan }` → ack `{ ok, id, nomor, token, cooldownMs }` atau `{ ok: false, error }` |
+| Ponsel → server | `efek:kirim` | `{ token, tipe }` → ack `{ ok, cooldownMs }`, atau `{ ok: false, retryInMs }` saat masih jeda, atau `{ ok: false, expired: true }` bila token habis |
 | Wall → server | `wall:gabung` | ack `{ ok, ucapan: [...] }` (seluruh koleksi) |
 | Server → wall | `ucapan:baru` | `{ id, nama, ucapan, createdAt }` |
 | Server → wall | `efek` | `{ type, name }` |

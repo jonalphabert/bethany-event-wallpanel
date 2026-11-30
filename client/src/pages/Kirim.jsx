@@ -21,15 +21,36 @@ export default function Kirim() {
   const [status, setStatus] = useState('form');
   const [errorText, setErrorText] = useState('');
   const [token, setToken] = useState(null);
+  // Efek terakhir yang terkirim
   const [effect, setEffect] = useState(null);
-  // null | mengirim | terkirim | gagal
+  // null (siap) | mengirim | jeda (cooldown) | habis (token kedaluwarsa)
   const [effectStatus, setEffectStatus] = useState(null);
   const [effectError, setEffectError] = useState('');
+  const [cooldownEnd, setCooldownEnd] = useState(0);
+  const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
     getSocket();
     document.title = 'Kirim ucapan Natal';
   }, []);
+
+  // Hitung mundur cooldown efek; tombol aktif lagi begitu jeda selesai
+  useEffect(() => {
+    if (effectStatus !== 'jeda') return undefined;
+    const tick = () => {
+      const t = Date.now();
+      setNow(t);
+      if (t >= cooldownEnd) setEffectStatus(null);
+    };
+    tick();
+    const id = setInterval(tick, 200);
+    return () => clearInterval(id);
+  }, [effectStatus, cooldownEnd]);
+
+  function startCooldown(ms) {
+    setCooldownEnd(Date.now() + ms);
+    setEffectStatus('jeda');
+  }
 
   const sending = status === 'mengirim';
   const namaMissing = tried && !nama.trim();
@@ -59,21 +80,23 @@ export default function Kirim() {
   }
 
   async function sendEffect(id) {
-    if (effectStatus === 'mengirim' || effectStatus === 'terkirim' || effectStatus === 'gagal') return;
-    setEffect(id);
+    if (effectStatus !== null) return; // sedang mengirim, masih jeda, atau sudah habis
     setEffectStatus('mengirim');
     setEffectError('');
     const res = await emitWithAck('efek:kirim', { token, tipe: id });
     if (res.ok) {
-      setEffectStatus('terkirim');
-    } else if (res.timeout) {
-      // Koneksi terputus: boleh coba lagi
-      setEffect(null);
-      setEffectStatus(null);
-      setEffectError('Efek belum terkirim. Coba lagi.');
-    } else {
-      setEffectStatus('gagal');
+      setEffect(id);
+      startCooldown(res.cooldownMs ?? 3000);
+    } else if (res.retryInMs) {
+      // Server masih menghitung jeda (misalnya setelah memuat ulang halaman)
+      startCooldown(res.retryInMs);
+    } else if (res.expired) {
+      setEffectStatus('habis');
       setEffectError(res.error);
+    } else {
+      // Koneksi terputus atau galat lain: boleh coba lagi
+      setEffectStatus(null);
+      setEffectError(res.timeout ? 'Efek belum terkirim. Coba lagi.' : res.error);
     }
   }
 
@@ -86,13 +109,17 @@ export default function Kirim() {
     setEffect(null);
     setEffectStatus(null);
     setEffectError('');
+    setCooldownEnd(0);
   }
 
-  const effectUsed = effectStatus === 'mengirim' || effectStatus === 'terkirim' || effectStatus === 'gagal';
-  let effectHint = 'Pilih satu efek. Efek muncul di layar bersama namamu.';
+  const effectLocked = effectStatus !== null;
+  const sisaDetik = Math.max(1, Math.ceil((cooldownEnd - now) / 1000));
+  const doneText = EFEK.find((f) => f.id === effect)?.done;
+  let effectHint = 'Pilih efek. Efek muncul di layar bersama namamu.';
   if (effectStatus === 'mengirim') effectHint = 'Mengirim efek…';
-  else if (effectStatus === 'terkirim') effectHint = `${EFEK.find((f) => f.id === effect)?.done} Lihat layar gereja.`;
+  else if (effectStatus === 'jeda') effectHint = `${doneText ? `${doneText} ` : ''}Efek berikutnya bisa dikirim dalam ${sisaDetik} detik.`;
   else if (effectError) effectHint = effectError;
+  else if (effect) effectHint = `${doneText} Mau kirim efek lagi?`;
 
   return (
     <div className="kirim">
@@ -192,13 +219,14 @@ export default function Kirim() {
                 </div>
                 <div className="effects__grid">
                   {EFEK.map((f) => {
-                    const chosen = effect === f.id;
+                    // Efek yang baru terkirim tetap disorot selama jeda
+                    const chosen = effectStatus === 'jeda' && effect === f.id;
                     return (
                       <button
                         key={f.id}
                         type="button"
                         className={`effect${chosen ? ' effect--chosen' : ''}`}
-                        disabled={effectUsed}
+                        disabled={effectLocked}
                         aria-pressed={chosen}
                         onClick={() => sendEffect(f.id)}
                       >
