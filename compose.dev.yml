@@ -1,0 +1,42 @@
+# Development dengan hot reload:
+#   docker compose -f compose.dev.yml up --build
+# Buka http://localhost:5173/kirim dan http://localhost:5173/wall
+name: salam-natal-dev
+
+services:
+  server:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    command: npm run dev --workspace server
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+      CORS_ORIGIN: http://localhost:5173
+      DATA_FILE: /app/server/data/ucapan.json
+      # Matikan jeda kirim saat menguji, atau ubah sesuai kebutuhan
+      SEND_COOLDOWN_MS: ${SEND_COOLDOWN_MS:-1000}
+    ports:
+      - "3000:3000"
+    volumes:
+      # Kode server dari host: perubahan di server/src memulai ulang Node (node --watch)
+      - ./server:/app/server
+      - /app/server/node_modules
+
+  client:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    command: npm run dev --workspace client
+    environment:
+      VITE_PROXY_TARGET: http://server:3000
+      # Isi true di Docker Desktop (macOS/Windows) bila HMR tidak bereaksi pada perubahan file
+      VITE_USE_POLLING: ${VITE_USE_POLLING:-false}
+    ports:
+      - "5173:5173"
+    volumes:
+      # Kode client dari host: Vite HMR memperbarui browser tanpa reload
+      - ./client:/app/client
+      - /app/client/node_modules
+    depends_on:
+      - server

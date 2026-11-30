@@ -1,0 +1,12 @@
+**/node_modules
+**/dist
+server/data
+.git
+.gitignore
+design
+*.log
+.env
+.env.*
+Dockerfile*
+compose*.yml
+README.md
