@@ -1,0 +1,205 @@
+import { createHash, timingSafeEqual } from 'node:crypto';
+import { EFFECT_TYPES } from './config.js';
+import { RateLimiter } from './ratelimit.js';
+import { validateUcapan } from './validate.js';
+
+const WALL_ROOM = 'wall';
+const MODERASI_ROOM = 'moderasi';
+
+const digest = (value) => createHash('sha256').update(String(value)).digest();
+
+/** Bentuk ucapan untuk wall dan publik: foto hanya bila disetujui tampil bersama fotonya. */
+export function publicItem(it, fotos) {
+  return {
+    id: it.id,
+    nama: it.nama,
+    ucapan: it.ucapan,
+    foto: it.foto && !it.fotoDibuang ? fotos.url(it.foto) : null,
+    createdAt: it.createdAt
+  };
+}
+
+function moderasiItem(it, fotos) {
+  return {
+    id: it.id,
+    nama: it.nama,
+    ucapan: it.ucapan,
+    foto: it.foto ? fotos.url(it.foto) : null,
+    createdAt: it.createdAt,
+    keputusan: it.keputusan || null,
+    diputuskanPada: it.diputuskanPada || null
+  };
+}
+
+/** Status yang dikirim ke ponsel pengirim: menunggu | tampil | teks | sembunyi */
+function statusPengirim(it) {
+  return it.status === 'menunggu' ? 'menunggu' : it.keputusan || 'tampil';
+}
+
+export function setupRealtime(io, { store, tokens, fotos, config }) {
+  const pinDigest = digest(config.moderasiPin);
+  // Lima PIN salah per alamat IP dalam 5 menit, lalu ditolak sementara
+  const pinGagal = new RateLimiter(5, 5 * 60 * 1000);
+  // Ponsel yang menunggu kabar moderasi: id ucapan → id socket
+  const pengirim = new Map();
+
+  const snapshot = () => ({
+    menunggu: store.pending().map((it) => moderasiItem(it, fotos)),
+    riwayat: store.recentDecisions(8).map((it) => moderasiItem(it, fotos)),
+    jumlah: store.counts()
+  });
+  const kabariModerasi = () => io.to(MODERASI_ROOM).emit('moderasi:status', snapshot());
+  const kabariPengirim = (it) => {
+    const sid = pengirim.get(it.id);
+    if (sid) io.to(sid).emit('ucapan:status', { id: it.id, status: statusPengirim(it) });
+  };
+
+  io.on('connection', (socket) => {
+    let lastSentAt = 0;
+    const forwarded = socket.handshake.headers['x-forwarded-for'];
+    const ip = config.trustProxy && forwarded ? String(forwarded).split(',')[0].trim() : socket.handshake.address;
+
+    // Layar LED bergabung dan menerima koleksi ucapan yang sudah tampil
+    socket.on('wall:gabung', (...args) => {
+      // ack selalu argumen terakhir, dengan atau tanpa payload
+      const ack = args[args.length - 1];
+      socket.join(WALL_ROOM);
+      if (typeof ack === 'function') ack({ ok: true, ucapan: store.visible().map((it) => publicItem(it, fotos)) });
+    });
+
+    // Jemaat mengirim ucapan dari ponsel, dengan atau tanpa selfie
+    socket.on('ucapan:kirim', (payload, ack) => {
+      if (typeof ack !== 'function') return;
+      const now = Date.now();
+      if (now - lastSentAt < config.sendCooldownMs) {
+        ack({ ok: false, error: 'Tunggu sebentar sebelum mengirim lagi.' });
+        return;
+      }
+      const result = validateUcapan(payload, config.limits);
+      if (result.error) {
+        ack({ ok: false, error: result.error });
+        return;
+      }
+      let foto = null;
+      if (payload?.fotoId) {
+        if (!fotos.exists(payload.fotoId)) {
+          ack({ ok: false, fotoGagal: true, error: 'Foto belum terunggah. Unggah lagi atau kirim tanpa foto.' });
+          return;
+        }
+        foto = payload.fotoId;
+      }
+
+      lastSentAt = now;
+      const item = store.add({ ...result.value, foto });
+      if (foto) fotos.lepas(foto);
+      const token = tokens.issue(item.nama, item.id);
+
+      if (item.status === 'tampil') {
+        io.to(WALL_ROOM).emit('ucapan:baru', publicItem(item, fotos));
+      } else {
+        // Ucapan berfoto menunggu persetujuan tim multimedia
+        pengirim.set(item.id, socket.id);
+        kabariModerasi();
+      }
+      ack({
+        ok: true,
+        id: item.id,
+        nomor: store.items.length,
+        menunggu: item.status === 'menunggu',
+        token,
+        cooldownMs: config.effectCooldownMs
+      });
+    });
+
+    // Ponsel yang tersambung ulang meminta kabar moderasi ucapannya lagi
+    socket.on('ucapan:pantau', (payload, ack) => {
+      const item = store.get(payload?.id);
+      if (!item) {
+        if (typeof ack === 'function') ack({ ok: false });
+        return;
+      }
+      if (item.status === 'menunggu') pengirim.set(item.id, socket.id);
+      if (typeof ack === 'function') ack({ ok: true, status: statusPengirim(item) });
+    });
+
+    // Efek dari ponsel: boleh berkali-kali per ucapan, dengan jeda yang sama untuk semua jenis efek
+    socket.on('efek:kirim', (payload, ack) => {
+      if (typeof ack !== 'function') return;
+      const tipe = payload?.tipe;
+      if (!EFFECT_TYPES.includes(tipe)) {
+        ack({ ok: false, error: 'Efek tidak dikenal.' });
+        return;
+      }
+      const res = tokens.use(payload?.token);
+      if (res.expired) {
+        ack({ ok: false, expired: true, error: 'Waktu kirim efek untuk ucapan ini sudah habis.' });
+        return;
+      }
+      if (res.retryInMs) {
+        ack({ ok: false, retryInMs: res.retryInMs, error: 'Tunggu sebentar sebelum mengirim efek lagi.' });
+        return;
+      }
+      io.to(WALL_ROOM).emit('efek', { type: tipe, name: res.nama });
+      ack({ ok: true, cooldownMs: config.effectCooldownMs });
+    });
+
+    // ---------- Moderasi (tim multimedia) ----------
+
+    socket.on('moderasi:gabung', (payload, ack) => {
+      if (typeof ack !== 'function') return;
+      if (pinGagal.isLimited(ip)) {
+        ack({ ok: false, error: 'Terlalu banyak percobaan. Tunggu 5 menit, lalu coba lagi.' });
+        return;
+      }
+      const pin = typeof payload?.pin === 'string' ? payload.pin.trim() : '';
+      if (!pin || !timingSafeEqual(digest(pin), pinDigest)) {
+        pinGagal.hit(ip);
+        ack({ ok: false, error: 'PIN salah.' });
+        return;
+      }
+      socket.data.moderator = true;
+      socket.join(MODERASI_ROOM);
+      ack({ ok: true, ...snapshot() });
+    });
+
+    socket.on('moderasi:putuskan', (payload, ack) => {
+      if (typeof ack !== 'function') return;
+      if (!socket.data.moderator) {
+        ack({ ok: false, error: 'Masuk dengan PIN terlebih dahulu.' });
+        return;
+      }
+      const item = store.decide(payload?.id, payload?.keputusan);
+      if (!item) {
+        ack({ ok: false, error: 'Ucapan ini sudah diputuskan.' });
+        return;
+      }
+      if (item.status === 'tampil') io.to(WALL_ROOM).emit('ucapan:baru', publicItem(item, fotos));
+      else tokens.revokeItem(item.id);
+      kabariPengirim(item);
+      kabariModerasi();
+      ack({ ok: true });
+    });
+
+    socket.on('moderasi:batalkan', (payload, ack) => {
+      if (typeof ack !== 'function') return;
+      if (!socket.data.moderator) {
+        ack({ ok: false, error: 'Masuk dengan PIN terlebih dahulu.' });
+        return;
+      }
+      const res = store.undo(payload?.id, (id) => fotos.exists(id));
+      if (!res) {
+        ack({ ok: false, error: 'Keputusan ini tidak bisa dibatalkan.' });
+        return;
+      }
+      // Ucapan yang sudah tampil ditarik lagi dari wall
+      if (res.sebelumnya === 'tampil') io.to(WALL_ROOM).emit('ucapan:hapus', { id: res.item.id });
+      kabariPengirim(res.item);
+      kabariModerasi();
+      ack({ ok: true });
+    });
+
+    socket.on('disconnect', () => {
+      for (const [id, sid] of pengirim) if (sid === socket.id) pengirim.delete(id);
+    });
+  });
+}

@@ -34,6 +34,10 @@ export const config = {
   },
   // Foto yang diunggah tetapi tidak pernah dikirim bersama ucapan dihapus setelah waktu ini (ms)
   fotoUploadTtlMs: 60 * 60 * 1000,
+  // Foto yang dibuang moderator (Tanpa foto / Sembunyikan) masih disimpan selama ini agar bisa dibatalkan (ms)
+  fotoGraceMs: 10 * 60 * 1000,
+  // PIN halaman /moderasi. Bila kosong, server membuat PIN sementara dan menuliskannya di log.
+  moderasiPin: process.env.MODERASI_PIN || '',
   // Isi "1" bila server berada di balik reverse proxy (Caddy/Nginx) agar IP jemaat terbaca benar
   trustProxy: process.env.TRUST_PROXY === '1' || process.env.TRUST_PROXY === 'true'
 };

@@ -19,6 +19,12 @@ export class RateLimiter {
     return true;
   }
 
+  /** Sudah melewati batas? (tanpa mencatat kejadian baru) */
+  isLimited(key) {
+    const now = Date.now();
+    return (this.hits.get(key) || []).filter((t) => now - t < this.windowMs).length >= this.max;
+  }
+
   sweep() {
     const now = Date.now();
     for (const [key, list] of this.hits) {
