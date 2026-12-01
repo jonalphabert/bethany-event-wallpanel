@@ -162,6 +162,13 @@ export function setupRealtime(io, { store, tokens, fotos, config }) {
       ack({ ok: true, ...snapshot() });
     });
 
+    socket.on('moderasi:keluar', (...args) => {
+      const ack = args[args.length - 1];
+      socket.data.moderator = false;
+      socket.leave(MODERASI_ROOM);
+      if (typeof ack === 'function') ack({ ok: true });
+    });
+
     socket.on('moderasi:putuskan', (payload, ack) => {
       if (typeof ack !== 'function') return;
       if (!socket.data.moderator) {

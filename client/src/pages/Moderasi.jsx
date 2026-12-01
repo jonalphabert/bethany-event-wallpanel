@@ -1,0 +1,288 @@
+import { useEffect, useRef, useState } from 'react';
+import { Star } from '../components/Ornaments.jsx';
+import { emitWithAck, getSocket } from '../socket.js';
+
+// PIN disimpan per tab (sessionStorage) supaya koneksi yang putus bisa masuk lagi otomatis
+const PIN_KEY = 'salam-natal:pin-moderasi';
+
+const HASIL = {
+  tampil: 'Tampil dengan foto',
+  teks: 'Tampil tanpa foto',
+  sembunyi: 'Disembunyikan'
+};
+
+function waktuLalu(iso, now) {
+  const menit = Math.floor(Math.max(0, now - Date.parse(iso)) / 60000);
+  if (menit < 1) return 'baru saja';
+  if (menit < 60) return `${menit} menit lalu`;
+  return `${Math.floor(menit / 60)} jam lalu`;
+}
+
+function bacaPin() {
+  try {
+    return sessionStorage.getItem(PIN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function simpanPin(pin) {
+  try {
+    if (pin) sessionStorage.setItem(PIN_KEY, pin);
+    else sessionStorage.removeItem(PIN_KEY);
+  } catch {
+    // Mode privat: PIN cukup diingat selama halaman terbuka
+  }
+}
+
+export default function Moderasi() {
+  const [pin, setPin] = useState('');
+  // keluar | memeriksa | masuk
+  const [auth, setAuth] = useState('keluar');
+  const [error, setError] = useState('');
+  const [data, setData] = useState(null);
+  const [online, setOnline] = useState(true);
+  const [busy, setBusy] = useState({});
+  const [aksiError, setAksiError] = useState('');
+  const [now, setNow] = useState(() => Date.now());
+  const pinRef = useRef(null);
+
+  async function gabung(p, otomatis = false) {
+    setAuth('memeriksa');
+    setError('');
+    const res = await emitWithAck('moderasi:gabung', { pin: p });
+    if (res.ok) {
+      pinRef.current = p;
+      simpanPin(p);
+      setData({ menunggu: res.menunggu, riwayat: res.riwayat, jumlah: res.jumlah });
+      setAuth('masuk');
+      setPin('');
+      return;
+    }
+    if (res.timeout && otomatis && pinRef.current) {
+      // Server belum terjangkau: tetap di dasbor, coba lagi saat tersambung
+      setAuth(data ? 'masuk' : 'keluar');
+      return;
+    }
+    pinRef.current = null;
+    simpanPin(null);
+    setAuth('keluar');
+    setData(null);
+    if (res.timeout) setError('Tidak bisa terhubung ke server. Periksa koneksi, lalu coba lagi.');
+    else setError(otomatis ? 'PIN tersimpan sudah tidak berlaku. Masukkan PIN lagi.' : res.error);
+  }
+
+  useEffect(() => {
+    document.title = 'Moderasi Salam Natal';
+    const socket = getSocket();
+    const onStatus = (snap) => setData(snap);
+    const onConnect = () => {
+      setOnline(true);
+      if (pinRef.current) gabung(pinRef.current, true);
+    };
+    const onDisconnect = () => setOnline(false);
+    socket.on('moderasi:status', onStatus);
+    socket.on('connect', onConnect);
+    socket.on('disconnect', onDisconnect);
+
+    const saved = bacaPin();
+    if (saved) {
+      pinRef.current = saved;
+      if (socket.connected) gabung(saved, true);
+      else setAuth('memeriksa');
+    }
+    const tick = setInterval(() => setNow(Date.now()), 30000);
+    return () => {
+      socket.off('moderasi:status', onStatus);
+      socket.off('connect', onConnect);
+      socket.off('disconnect', onDisconnect);
+      clearInterval(tick);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  function masuk(e) {
+    e.preventDefault();
+    if (!pin.trim() || auth === 'memeriksa') return;
+    gabung(pin.trim());
+  }
+
+  function keluar() {
+    pinRef.current = null;
+    simpanPin(null);
+    emitWithAck('moderasi:keluar');
+    setAuth('keluar');
+    setData(null);
+  }
+
+  async function aksi(event, id, payload) {
+    setBusy((b) => ({ ...b, [id]: true }));
+    setAksiError('');
+    const res = await emitWithAck(event, { id, ...payload });
+    setBusy((b) => {
+      const next = { ...b };
+      delete next[id];
+      return next;
+    });
+    if (!res.ok) setAksiError(res.timeout ? 'Koneksi terputus. Coba lagi.' : res.error);
+  }
+
+  if (auth !== 'masuk') {
+    return (
+      <div className="mod mod--login">
+        <main className="mod-login">
+          <div className="mod-brand mod-brand--dark">
+            <Star size={18} />
+            <span className="mod-brand__name">Salam Natal</span>
+            <span>· Moderasi</span>
+          </div>
+          <h1 className="mod-title">Masuk tim multimedia</h1>
+          <p className="mod-muted">Masukkan PIN untuk memeriksa ucapan berfoto sebelum tampil di layar gereja.</p>
+          <form className="mod-login__form" onSubmit={masuk}>
+            <label htmlFor="pin" className="label">PIN moderasi</label>
+            <input
+              id="pin"
+              className="input"
+              type="password"
+              inputMode="numeric"
+              autoComplete="off"
+              value={pin}
+              aria-invalid={!!error}
+              aria-describedby={error ? 'pin-error' : undefined}
+              onChange={(e) => setPin(e.target.value)}
+            />
+            {error && (
+              <div id="pin-error" className="alert" role="alert">
+                <span>{error}</span>
+              </div>
+            )}
+            <button type="submit" className="btn btn--primary" disabled={auth === 'memeriksa'} aria-busy={auth === 'memeriksa'}>
+              {auth === 'memeriksa' ? 'Memeriksa…' : 'Masuk'}
+            </button>
+          </form>
+        </main>
+      </div>
+    );
+  }
+
+  const { menunggu = [], riwayat = [], jumlah = {} } = data || {};
+
+  return (
+    <div className="mod">
+      <header className="mod-header">
+        <div className="mod-header__inner">
+          <div className="mod-brand">
+            <Star size={20} />
+            <span className="mod-brand__name">Salam Natal</span>
+            <span>· Moderasi</span>
+          </div>
+          <div className="mod-counts">
+            <span><b>{jumlah.menunggu ?? menunggu.length}</b> menunggu</span>
+            <span><b>{jumlah.tampil ?? 0}</b> tampil di layar</span>
+            <span><b>{jumlah.disembunyikan ?? 0}</b> disembunyikan</span>
+            <button type="button" className="mod-logout" onClick={keluar}>Keluar</button>
+          </div>
+        </div>
+      </header>
+
+      {!online && (
+        <div className="mod-offline" role="status">Koneksi terputus. Menyambung ulang…</div>
+      )}
+
+      <main className="mod-main">
+        <div className="mod-intro">
+          <h1 className="mod-title">Menunggu persetujuan</h1>
+          <p className="mod-muted">Ucapan dengan selfie tampil di layar setelah disetujui. Ucapan tanpa foto langsung tampil dan tidak masuk daftar ini.</p>
+        </div>
+
+        {aksiError && (
+          <div className="alert" role="alert">
+            <span>{aksiError}</span>
+          </div>
+        )}
+
+        {menunggu.length ? (
+          <div className="mod-grid">
+            {menunggu.map((m) => (
+              <article key={m.id} className="mod-card" aria-busy={!!busy[m.id]}>
+                <div className="mod-card__foto">
+                  {m.foto ? (
+                    <img src={m.foto} alt={`Selfie dari ${m.nama}`} loading="lazy" />
+                  ) : (
+                    <span>Foto tidak tersedia</span>
+                  )}
+                </div>
+                <div className="mod-card__body">
+                  <div className="mod-card__meta">
+                    <h2 className="mod-card__name">{m.nama}</h2>
+                    <span className="mod-card__time">{waktuLalu(m.createdAt, now)}</span>
+                  </div>
+                  <p className="mod-card__text">{m.ucapan}</p>
+                  <div className="mod-actions">
+                    <button
+                      type="button"
+                      className="btn btn--primary btn--sm mod-actions__wide"
+                      disabled={!!busy[m.id] || !m.foto}
+                      aria-label={`Tampilkan ucapan ${m.nama} dengan foto`}
+                      onClick={() => aksi('moderasi:putuskan', m.id, { keputusan: 'tampil' })}
+                    >
+                      Tampilkan dengan foto
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn--outline btn--sm"
+                      disabled={!!busy[m.id]}
+                      aria-label={`Tampilkan ucapan ${m.nama} tanpa foto`}
+                      onClick={() => aksi('moderasi:putuskan', m.id, { keputusan: 'teks' })}
+                    >
+                      Tanpa foto
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn--muted btn--sm"
+                      disabled={!!busy[m.id]}
+                      aria-label={`Sembunyikan ucapan ${m.nama}`}
+                      onClick={() => aksi('moderasi:putuskan', m.id, { keputusan: 'sembunyi' })}
+                    >
+                      Sembunyikan
+                    </button>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className="mod-empty">
+            <Star size={40} />
+            <h2>Semua sudah diperiksa</h2>
+            <p className="mod-muted">Selfie baru akan muncul di sini secara otomatis.</p>
+          </div>
+        )}
+
+        {riwayat.length > 0 && (
+          <section className="mod-history" aria-labelledby="riwayat">
+            <h2 id="riwayat" className="mod-history__title">Baru saja diputuskan</h2>
+            <ul>
+              {riwayat.map((r) => (
+                <li key={r.id}>
+                  <b>{r.nama}</b>
+                  <span className={`mod-badge mod-badge--${r.keputusan}`}>{HASIL[r.keputusan]}</span>
+                  <span className="mod-card__time">{waktuLalu(r.diputuskanPada, now)}</span>
+                  <button
+                    type="button"
+                    className="text-btn mod-history__undo"
+                    disabled={!!busy[r.id]}
+                    aria-label={`Batalkan keputusan untuk ${r.nama}`}
+                    onClick={() => aksi('moderasi:batalkan', r.id)}
+                  >
+                    Batalkan
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </main>
+    </div>
+  );
+}
