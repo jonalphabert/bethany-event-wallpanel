@@ -15,6 +15,7 @@ export default defineConfig({
     watch: usePolling ? { usePolling: true, interval: 300 } : undefined,
     proxy: {
       '/api': { target: proxyTarget, changeOrigin: true },
+      '/foto': { target: proxyTarget, changeOrigin: true },
       '/socket.io': { target: proxyTarget, changeOrigin: true, ws: true }
     }
   },

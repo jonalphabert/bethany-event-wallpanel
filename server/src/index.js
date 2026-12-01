@@ -4,15 +4,21 @@ import path from 'node:path';
 import express from 'express';
 import { Server } from 'socket.io';
 import { config, EFFECT_TYPES } from './config.js';
+import { FotoStore } from './foto.js';
+import { RateLimiter } from './ratelimit.js';
 import { EffectTokens, UcapanStore } from './store.js';
 import { validateUcapan } from './validate.js';
 
 const store = new UcapanStore(config.dataFile);
 await store.load();
 const tokens = new EffectTokens(config.effectTokenTtlMs, config.effectCooldownMs);
+const fotos = new FotoStore(config.fotoDir, config.fotoUploadTtlMs);
+await fotos.init();
+const fotoLimiter = new RateLimiter(config.fotoRate.max, config.fotoRate.windowMs);
 
 const app = express();
 app.disable('x-powered-by');
+app.set('trust proxy', config.trustProxy);
 app.use(express.json({ limit: '10kb' }));
 
 app.get('/api/health', (_req, res) => {
@@ -23,6 +29,37 @@ app.get('/api/ucapan', (_req, res) => {
   res.json(store.list());
 });
 
+// Unggah selfie: badan request berisi gambar mentah (ponsel sudah mengompresnya)
+app.post(
+  '/api/foto',
+  (req, res, next) => {
+    if (!fotoLimiter.hit(req.ip)) {
+      res.status(429).json({ ok: false, error: 'Terlalu banyak unggahan. Coba lagi beberapa menit lagi.' });
+      return;
+    }
+    next();
+  },
+  express.raw({ type: ['image/*', 'application/octet-stream'], limit: config.fotoMaxBytes }),
+  async (req, res) => {
+    if (!Buffer.isBuffer(req.body) || req.body.length === 0) {
+      res.status(400).json({ ok: false, error: 'Foto kosong.' });
+      return;
+    }
+    try {
+      const { id, bytes } = await fotos.simpan(req.body);
+      res.status(201).json({ ok: true, fotoId: id, url: fotos.url(id), bytes });
+    } catch {
+      res.status(415).json({ ok: false, error: 'File bukan gambar yang didukung. Coba foto lain.' });
+    }
+  }
+);
+
+// Nama file foto = hash isinya, jadi aman di-cache selamanya oleh browser dan wall
+app.use(
+  '/foto',
+  express.static(config.fotoDir, { index: false, immutable: true, maxAge: '365d', fallthrough: false })
+);
+
 // Production: sajikan hasil build React dari server yang sama
 if (config.isProduction && fs.existsSync(config.clientDist)) {
   app.use(express.static(config.clientDist, { index: false, maxAge: '1h' }));
@@ -30,6 +67,30 @@ if (config.isProduction && fs.existsSync(config.clientDist)) {
     res.sendFile(path.join(config.clientDist, 'index.html'));
   });
 }
+
+// Galat request (misalnya foto terlalu besar) dibalas JSON, bukan halaman HTML
+app.use((err, _req, res, _next) => {
+  const status = err.status || err.statusCode || 500;
+  if (status === 413) {
+    res.status(413).json({ ok: false, error: 'Ukuran foto terlalu besar.' });
+    return;
+  }
+  if (status === 404) {
+    res.status(404).json({ ok: false, error: 'Tidak ditemukan.' });
+    return;
+  }
+  if (status >= 500) console.error('[server]', err);
+  res.status(status).json({ ok: false, error: 'Permintaan tidak bisa diproses.' });
+});
+
+// Bersihkan foto yang tidak terpakai saat mulai dan setiap 5 menit
+async function bersihkanFoto() {
+  fotoLimiter.sweep();
+  const removed = await fotos.bersihkan(new Set());
+  if (removed) console.log(`[foto] ${removed} foto tidak terpakai dihapus`);
+}
+await bersihkanFoto();
+setInterval(bersihkanFoto, 5 * 60 * 1000).unref();
 
 const server = http.createServer(app);
 const io = new Server(server, {

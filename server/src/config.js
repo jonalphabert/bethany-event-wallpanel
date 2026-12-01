@@ -2,6 +2,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
+const dataFile = process.env.DATA_FILE ?? path.resolve(here, '../data/ucapan.json');
 
 export const config = {
   port: Number(process.env.PORT) || 3000,
@@ -9,7 +10,7 @@ export const config = {
   // Folder hasil build client (dipakai saat production)
   clientDist: process.env.CLIENT_DIST || path.resolve(here, '../../client/dist'),
   // File JSON tempat ucapan disimpan; kosongkan untuk menyimpan di memori saja
-  dataFile: process.env.DATA_FILE ?? path.resolve(here, '../data/ucapan.json'),
+  dataFile,
   // Origin yang boleh membuka koneksi Socket.IO saat development (Vite)
   corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:5173',
   limits: {
@@ -21,7 +22,20 @@ export const config = {
   // Token efek bisa dipakai berulang dan kedaluwarsa setelah waktu ini (ms)
   effectTokenTtlMs: Number(process.env.EFFECT_TOKEN_TTL_MS) || 10 * 60 * 1000,
   // Jeda minimal antar efek dari satu ucapan, berlaku untuk semua jenis efek (ms)
-  effectCooldownMs: Number(process.env.EFFECT_COOLDOWN_MS) || 3000
+  effectCooldownMs: Number(process.env.EFFECT_COOLDOWN_MS) || 3000,
+  // Folder foto selfie (bawaan: folder "foto" di samping file data)
+  fotoDir: process.env.FOTO_DIR || path.resolve(path.dirname(dataFile || path.resolve(here, '../data/ucapan.json')), 'foto'),
+  // Ukuran mentah maksimal satu unggahan (ponsel biasanya sudah mengompres ke ±60 KB)
+  fotoMaxBytes: Number(process.env.FOTO_MAX_BYTES) || 8 * 1024 * 1024,
+  // Batas unggahan foto per alamat IP dalam satu jendela waktu
+  fotoRate: {
+    max: Number(process.env.FOTO_RATE_MAX) || 20,
+    windowMs: 10 * 60 * 1000
+  },
+  // Foto yang diunggah tetapi tidak pernah dikirim bersama ucapan dihapus setelah waktu ini (ms)
+  fotoUploadTtlMs: 60 * 60 * 1000,
+  // Isi "1" bila server berada di balik reverse proxy (Caddy/Nginx) agar IP jemaat terbaca benar
+  trustProxy: process.env.TRUST_PROXY === '1' || process.env.TRUST_PROXY === 'true'
 };
 
 export const EFFECT_TYPES = ['confetti', 'bintang', 'lonceng', 'kembangapi', 'lilin'];
