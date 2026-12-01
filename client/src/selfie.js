@@ -21,15 +21,30 @@ function muatGambar(file) {
 
 const keBlob = (canvas, type, quality) => new Promise((resolve) => canvas.toBlob(resolve, type, quality));
 
+/**
+ * Baca foto. Foto kamera 48–50 MP bisa butuh ±200 MB memori bila dibaca penuh,
+ * jadi coba dulu baca langsung dalam ukuran kecil (lebar 1440 px, rasio tetap).
+ * Orientasi kamera (EXIF) ikut diterapkan. Bila browser tidak mendukung, pakai cara biasa.
+ */
+async function bacaFoto(file) {
+  if (typeof createImageBitmap === 'function') {
+    try {
+      return await createImageBitmap(file, { imageOrientation: 'from-image', resizeWidth: 1440, resizeQuality: 'high' });
+    } catch {
+      // Opsi resize belum didukung: coba tanpa resize
+    }
+    try {
+      return await createImageBitmap(file, { imageOrientation: 'from-image' });
+    } catch {
+      // Lanjut ke elemen <img>
+    }
+  }
+  return muatGambar(file);
+}
+
 /** Potong persegi di tengah, perkecil ke maks. 720 px, simpan sebagai WebP (JPEG bila WebP tidak didukung). */
 export async function kompresFoto(file) {
-  let src;
-  try {
-    // Orientasi kamera (EXIF) ikut diterapkan
-    src = await createImageBitmap(file, { imageOrientation: 'from-image' });
-  } catch {
-    src = await muatGambar(file);
-  }
+  const src = await bacaFoto(file);
   const w = src.naturalWidth || src.width;
   const h = src.naturalHeight || src.height;
   if (!w || !h) throw new Error('Foto tidak bisa dibaca');

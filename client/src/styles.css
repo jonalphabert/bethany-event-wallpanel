@@ -52,6 +52,8 @@ textarea {
   max-width: 440px;
   margin: 0 auto;
   padding: 36px 16px 48px;
+  /* Ponsel berponi / layar penuh: jangan sampai isi tertutup area sistem */
+  padding: max(36px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(48px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -451,6 +453,24 @@ textarea {
   opacity: 0.5;
 }
 
+/* Ponsel sempit (≤ 359 px): pratinjau lebih kecil supaya tombol muat berdampingan */
+@media (max-width: 359px) {
+  .selfie-card {
+    gap: 10px;
+    padding: 12px 10px;
+  }
+
+  .polaroid-thumb img,
+  .polaroid-thumb svg {
+    width: 48px;
+    height: 48px;
+  }
+
+  .selfie-card__actions {
+    gap: 0 12px;
+  }
+}
+
 .progress {
   height: 6px;
   border-radius: 3px;
@@ -466,7 +486,8 @@ textarea {
 
 .text-btn {
   min-height: 44px;
-  padding: 0;
+  min-width: 44px;
+  padding: 0 2px;
   border: 0;
   background: transparent;
   font-size: 14px;

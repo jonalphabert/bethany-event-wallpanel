@@ -146,7 +146,8 @@ export default function Kirim() {
     try {
       blob = await kompresFoto(file);
     } catch {
-      if (fotoSeq.current === seq) setFoto({ ...FOTO_KOSONG, status: 'gagal', error: 'Foto tidak bisa dibaca.' });
+      // Misalnya foto HEIC di Android, yang belum bisa dibaca browser
+      if (fotoSeq.current === seq) setFoto({ ...FOTO_KOSONG, status: 'gagal', error: 'Format foto ini belum bisa dibaca. Coba foto lain.' });
       return;
     }
     if (fotoSeq.current !== seq) return;
