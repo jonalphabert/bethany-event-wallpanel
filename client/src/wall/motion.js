@@ -63,8 +63,6 @@ export const EFEK_LABEL = {
   lilin: 'menyalakan lilin'
 };
 
-export const FX_W = 280;
-export const FX_H = 600;
 // Lama efek aktif di layar (ms): partikel terus keluar sampai partikel terakhir hilang
 export const FX_AKTIF = 3000;
 // Lini waktu satu efek (ms sejak muncul): boneka naik, efek aktif FX_AKTIF ms, lalu boneka turun
@@ -142,14 +140,49 @@ export function makeParts(type) {
   return out;
 }
 
+// Cara boneka muncul, dipilih acak setiap efek: dari bawah, miring dari samping, atau turun dari atas
+const ARAH = ['bawah', 'bawah', 'bawah', 'miring', 'miring', 'atas', 'atas'];
+
+function pilihArah(type) {
+  const arah = ARAH[Math.floor(Math.random() * ARAH.length)];
+  // Cahaya lilin seharusnya naik, jadi lilin tidak turun dari atas
+  return type === 'lilin' && arah === 'atas' ? 'bawah' : arah;
+}
+
+/**
+ * Geometri satu efek di panggung 1920 × 1080. Boneka dan partikel digambar dalam
+ * bingkai lokal yang berpangkal di (ax, ay) dan diputar `angle` derajat: arah "atas" lokal
+ * adalah arah boneka menghadap, dan `hide` adalah jarak geser keluar layar sepanjang
+ * arah "bawah" lokal. Label nama tidak ikut diputar dan selalu berada di area sisi.
+ */
+function geometri(arah, kiri) {
+  const tagX = kiri ? 155 : 1765;
+  if (arah === 'miring') {
+    // Condong masuk dari tepi kiri/kanan layar, seperti orang yang mengintip miring
+    const ay = rand(560, 760);
+    const sudut = rand(32, 42);
+    return { ax: kiri ? 18 : 1902, ay, angle: kiri ? sudut : -sudut, flip: false, hide: 300, reach: 0.75, tagX, tagY: ay + 64, tagAnchor: 'top' };
+  }
+  if (arah === 'atas') {
+    // Turun bergantung pada tali; bingkai diputar 180° (semburan jatuh ke bawah), boneka tetap tegak
+    const ay = 64;
+    return { ax: kiri ? rand(110, 200) : rand(1720, 1810), ay, angle: 180, flip: true, hide: 240, reach: 0.9, tagX, tagY: ay + 150, tagAnchor: 'top' };
+  }
+  return { ax: kiri ? rand(108, 202) : rand(1728, 1816), ay: 1086, angle: 0, flip: false, hide: 170, reach: 1, tagX, tagY: 930, tagAnchor: 'bottom' };
+}
+
+export const ARAH_EFEK = ['bawah', 'miring', 'atas'];
+
 export function makeFx(cmd, side, id, phase = 'awal') {
+  // cmd.arah hanya dipakai untuk uji tampilan (/wall?arah=…); dari server selalu acak
+  const arah = ARAH_EFEK.includes(cmd.arah) ? cmd.arah : pilihArah(cmd.type);
   return {
     id,
     type: cmd.type,
     name: cmd.name,
     side,
-    left: side === 'kiri' ? rand(8, 22) : rand(1628, 1636),
-    cx: rand(100, 180),
+    arah,
+    ...geometri(arah, side === 'kiri'),
     char: Math.random() < 0.5 ? 'bulat' : 'segitiga',
     phase,
     parts: makeParts(cmd.type)
@@ -165,17 +198,28 @@ export function fxStyles(e, reduced) {
   if (ph === 'naik') charTr = reduced ? 'opacity 400ms ease' : 'transform 520ms cubic-bezier(0.34, 1.56, 0.64, 1)';
   if (ph === 'turun') charTr = reduced ? 'opacity 400ms ease' : 'transform 420ms cubic-bezier(0.5, 0, 0.75, 0)';
 
+  const geser = reduced ? '' : up ? 'translateY(0px)' : `translateY(${e.hide}px)`;
+  const tegak = e.flip ? 'rotate(180deg)' : '';
+  const tagBase = `translate(-50%, ${e.tagAnchor === 'bottom' ? '-100%' : '0%'})`;
+  const r = e.reach;
+
   return {
-    wrap: { position: 'absolute', left: `${e.left}px`, bottom: 0, width: `${FX_W}px`, height: `${FX_H}px` },
+    // Bingkai lokal: pangkal boneka di (ax, ay), diputar sesuai arah muncul
+    group: {
+      position: 'absolute', left: `${e.ax}px`, top: `${e.ay}px`, width: 0, height: 0,
+      transform: `rotate(${e.angle}deg)`
+    },
     char: {
-      position: 'absolute', left: `${e.cx - 60}px`, bottom: '-6px', width: '120px', height: '130px',
-      transform: reduced ? 'none' : up ? 'translateY(0px)' : 'translateY(170px)',
+      position: 'absolute', left: '-60px', top: '-124px', width: '120px', height: '130px',
+      transform: `${geser} ${tegak}`.trim() || 'none',
       opacity: reduced ? (up ? 1 : 0) : 1,
       transition: charTr
     },
     tag: {
+      position: 'absolute', left: `${e.tagX}px`, top: `${e.tagY}px`, width: 'max-content', maxWidth: '270px',
+      transformOrigin: e.tagAnchor === 'bottom' ? '50% 100%' : '50% 0%',
       opacity: tagOn ? 1 : 0,
-      transform: tagOn || reduced ? 'translateY(0px) scale(1)' : 'translateY(16px) scale(0.85)',
+      transform: tagOn || reduced ? `${tagBase} translateY(0px) scale(1)` : `${tagBase} translateY(16px) scale(0.85)`,
       transition: 'opacity 300ms ease 150ms, transform 360ms cubic-bezier(0.34, 1.56, 0.64, 1) 150ms'
     },
     // Partikel hanya ada selama fase ledak; tiap partikel dianimasikan oleh keyframe fx-terbang dan fx-pudar (styles.css)
@@ -187,15 +231,15 @@ export function fxStyles(e, reduced) {
         color: p.color,
         style: {
           position: 'absolute',
-          left: `${e.cx + p.x0 - p.w / 2}px`,
-          top: `${FX_H - 120 + p.y0}px`,
+          left: `${p.x0 * r - p.w / 2}px`,
+          top: `${-126 + p.y0 * r}px`,
           width: `${p.w}px`,
           height: `${p.h}px`,
           borderRadius: p.round ? '999px' : '2px',
           background: isIcon ? 'transparent' : p.color,
           boxShadow: glow ? `0 0 14px ${p.color}` : 'none',
-          '--dx': `${p.dx}px`,
-          '--dy': `${p.dy}px`,
+          '--dx': `${p.dx * r}px`,
+          '--dy': `${p.dy * r}px`,
           '--rot': `${p.rot}deg`,
           animation: `fx-terbang ${p.fly}ms ${p.ease} ${p.delay}ms both, fx-pudar ${p.fade}ms ease-in ${p.delay + p.fadeAt}ms both`
         }

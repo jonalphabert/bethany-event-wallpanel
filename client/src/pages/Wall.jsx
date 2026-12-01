@@ -18,6 +18,8 @@ export default function Wall() {
   const params = new URLSearchParams(window.location.search);
   const demo = params.has('demo');
   const debug = params.has('debug');
+  // Uji tampilan: paksa semua boneka efek muncul dari satu arah (bawah | miring | atas)
+  const arah = params.get('arah');
 
   useEffect(() => {
     document.title = 'Wallpanel Salam Natal';
@@ -30,7 +32,7 @@ export default function Wall() {
   return (
     <div className="wall-viewport">
       <div className="wall-stage" style={{ transform: `translate(-50%, -50%) scale(${scale})` }}>
-        <WallStage demo={demo} debug={debug} />
+        <WallStage demo={demo} debug={debug} arah={arah} />
       </div>
     </div>
   );
@@ -257,7 +259,7 @@ class WallStage extends Component {
 
   triggerEffect(cmd) {
     if (!cmd || !EFEK_LABEL[cmd.type]) return;
-    this.fxQueue.push(cmd);
+    this.fxQueue.push(this.props.arah ? { ...cmd, arah: this.props.arah } : cmd);
     this.pumpFx();
   }
 
@@ -371,34 +373,46 @@ function Card({ msg }) {
 function Effect({ fx, reduced }) {
   const st = fxStyles(fx, reduced);
   return (
-    <div style={st.wrap}>
-      {st.parts.map((p, i) => (
-        <div key={i} style={p.style}>
-          {p.kind === 'bintang' && (
-            <svg width="100%" height="100%" viewBox="0 0 100 100"><polygon points={STAR_POINTS} fill={p.color} /></svg>
-          )}
-          {p.kind === 'lonceng' && (
-            <svg width="100%" height="100%" viewBox="0 0 24 24">
-              <path d="M6 16 V11 a6 6 0 0 1 12 0 v5 l1.5 2 h-15 z" fill={p.color} />
-              <circle cx="12" cy="20.3" r="2" fill="#A88B4F" />
-            </svg>
-          )}
-        </div>
-      ))}
+    <>
+      {/* Bingkai lokal yang diputar sesuai arah muncul: partikel lalu boneka */}
+      <div style={st.group}>
+        {st.parts.map((p, i) => (
+          <div key={i} style={p.style}>
+            {p.kind === 'bintang' && (
+              <svg width="100%" height="100%" viewBox="0 0 100 100"><polygon points={STAR_POINTS} fill={p.color} /></svg>
+            )}
+            {p.kind === 'lonceng' && (
+              <svg width="100%" height="100%" viewBox="0 0 24 24">
+                <path d="M6 16 V11 a6 6 0 0 1 12 0 v5 l1.5 2 h-15 z" fill={p.color} />
+                <circle cx="12" cy="20.3" r="2" fill="#A88B4F" />
+              </svg>
+            )}
+          </div>
+        ))}
 
-      <div style={{ position: 'absolute', left: 0, right: 0, bottom: 150, display: 'flex', justifyContent: 'center' }}>
-        <div className="fx-tag" style={st.tag}>
-          <span className="fx-tag__name">{fx.name}</span>
-          <span className="fx-tag__label">{EFEK_LABEL[fx.type]}</span>
+        <div style={st.char}>
+          {fx.arah === 'atas' && <Tali />}
+          {fx.char === 'bulat' ? <BonekaBulat /> : <BonekaSegitiga />}
+          {fx.type === 'lonceng' && <Lonceng swing={!reduced} />}
+          {fx.type === 'lilin' && <Lilin flicker={!reduced} />}
         </div>
       </div>
 
-      <div style={st.char}>
-        {fx.char === 'bulat' ? <BonekaBulat /> : <BonekaSegitiga />}
-        {fx.type === 'lonceng' && <Lonceng swing={!reduced} />}
-        {fx.type === 'lilin' && <Lilin flicker={!reduced} />}
+      {/* Label nama selalu tegak, di area sisi layar */}
+      <div className="fx-tag" style={st.tag}>
+        <span className="fx-tag__name">{fx.name}</span>
+        <span className="fx-tag__label">{EFEK_LABEL[fx.type]}</span>
       </div>
-    </div>
+    </>
+  );
+}
+
+/** Tali emas untuk boneka yang turun dari atas (di atas kepala boneka, menjulur ke luar layar). */
+function Tali() {
+  return (
+    <svg style={{ position: 'absolute', left: 58, top: -200, overflow: 'visible' }} width="4" height="206" viewBox="0 0 4 206" aria-hidden="true">
+      <path d="M2 0 V206" stroke="#D6B779" strokeWidth="2.5" strokeLinecap="round" opacity="0.9" />
+    </svg>
   );
 }
 
