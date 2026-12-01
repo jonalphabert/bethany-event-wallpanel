@@ -916,6 +916,69 @@ textarea {
   overflow-wrap: break-word;
 }
 
+/* Kartu dengan selfie: polaroid di kiri, ucapan di kanan */
+.wall-card--foto {
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 72px;
+  padding: 120px 104px 96px 96px;
+}
+
+.wall-polaroid {
+  position: relative;
+  flex-shrink: 0;
+  margin: 0;
+  width: 340px;
+  padding: 20px 20px 72px;
+  background: #FFFFFF;
+  box-shadow: 0 14px 30px rgba(18, 59, 50, 0.22);
+  transform: rotate(-3deg);
+}
+
+.wall-polaroid img {
+  display: block;
+  width: 300px;
+  height: 300px;
+  object-fit: cover;
+  background: #E7D3AE;
+}
+
+.wall-polaroid__tape {
+  position: absolute;
+  top: -18px;
+  left: 110px;
+  width: 120px;
+  height: 36px;
+  background: rgba(214, 183, 121, 0.6);
+  transform: rotate(4deg);
+}
+
+.wall-polaroid__star {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 22px;
+  display: flex;
+  justify-content: center;
+}
+
+.wall-card__figure--foto {
+  flex: 1;
+  min-width: 0;
+  max-width: none;
+  align-items: flex-start;
+  gap: 40px;
+  text-align: left;
+}
+
+.wall-card--foto .wall-card__text {
+  font-size: 64px;
+}
+
+.wall-card--foto .wall-card__name {
+  font-size: 40px;
+}
+
 .wall-empty {
   display: flex;
   flex-direction: column;
