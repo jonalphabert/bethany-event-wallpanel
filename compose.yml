@@ -1,6 +1,7 @@
 # Production:
 #   docker compose up -d --build
-# Buka http://<alamat-server>:3000/kirim (ponsel jemaat) dan /wall (PC layar LED)
+# Buka http://<alamat-server>:3000/kirim (ponsel jemaat), /wall (PC layar LED), dan /moderasi (tim multimedia)
+# Atur PIN moderasi lewat MODERASI_PIN, misalnya di file .env
 name: salam-natal
 
 services:
@@ -14,10 +15,14 @@ services:
       NODE_ENV: production
       PORT: 3000
       SEND_COOLDOWN_MS: ${SEND_COOLDOWN_MS:-5000}
+      # PIN halaman /moderasi. Bila kosong, PIN sementara ditulis di log container.
+      MODERASI_PIN: ${MODERASI_PIN:-}
+      # Isi 1 bila berada di balik reverse proxy (Caddy/Nginx)
+      TRUST_PROXY: ${TRUST_PROXY:-}
     ports:
       - "${PORT:-3000}:3000"
     volumes:
-      # Ucapan disimpan di volume supaya tidak hilang saat container dibuat ulang
+      # Ucapan dan foto disimpan di volume supaya tidak hilang saat container dibuat ulang
       - ucapan-data:/app/data
 
 volumes:

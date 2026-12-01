@@ -1,6 +1,6 @@
 # Development dengan hot reload:
 #   docker compose -f compose.dev.yml up --build
-# Buka http://localhost:5173/kirim dan http://localhost:5173/wall
+# Buka http://localhost:5173/kirim, /wall, dan /moderasi (PIN: 1225)
 name: salam-natal-dev
 
 services:
@@ -16,6 +16,8 @@ services:
       DATA_FILE: /app/server/data/ucapan.json
       # Matikan jeda kirim saat menguji, atau ubah sesuai kebutuhan
       SEND_COOLDOWN_MS: ${SEND_COOLDOWN_MS:-1000}
+      # PIN halaman /moderasi saat development
+      MODERASI_PIN: ${MODERASI_PIN:-1225}
     ports:
       - "3000:3000"
     volumes:

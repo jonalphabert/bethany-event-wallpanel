@@ -2,8 +2,9 @@
 
 Ucapan Natal jemaat dari ponsel, tampil real-time di layar LED gereja.
 
-- **`/kirim`**: jemaat menulis nama (maks. 40 karakter) dan ucapan (maks. 100 karakter) dari ponsel, lalu bisa mengirim efek ke layar (Confetti, Hujan bintang, Lonceng, Kembang api, Lilin) berkali-kali, dengan jeda 3 detik antar efek.
-- **`/wall`**: panggung 1920 × 1080 untuk layar LED. Ucapan tampil bergiliran sebagai tumpukan kartu, dan efek tampil sebagai boneka kecil di sisi kiri atau kanan layar beserta nama pengirimnya.
+- **`/kirim`**: jemaat menulis nama (maks. 40 karakter) dan ucapan (maks. 100 karakter) dari ponsel, bisa menambahkan **selfie (opsional)**, lalu bisa mengirim efek ke layar (Confetti, Hujan bintang, Lonceng, Kembang api, Lilin) berkali-kali, dengan jeda 3 detik antar efek.
+- **`/wall`**: panggung 1920 × 1080 untuk layar LED. Ucapan tampil bergiliran sebagai tumpukan kartu; ucapan berfoto tampil sebagai polaroid di kartu. Efek tampil sebagai boneka kecil yang muncul dari bawah, miring dari samping, atau turun dari atas, beserta nama pengirimnya.
+- **`/moderasi`**: halaman tim multimedia (memakai PIN) untuk memeriksa ucapan berfoto sebelum tampil.
 
 Desain lengkapnya ada di [`design/`](design/README.md).
 
@@ -11,14 +12,14 @@ Desain lengkapnya ada di [`design/`](design/README.md).
 
 | Bagian | Teknologi |
 | --- | --- |
-| Server | Node.js 22, Express, Socket.IO |
+| Server | Node.js 22, Express, Socket.IO, sharp (proses foto) |
 | Client | React 18, Vite, React Router |
 | Container | Docker (development dengan hot reload, production multi-stage) |
 
 ```
 .
-├── server/            Express + Socket.IO (API, real-time, penyimpanan JSON)
-├── client/            React + Vite (halaman /kirim dan /wall)
+├── server/            Express + Socket.IO (API, real-time, moderasi, foto, penyimpanan JSON)
+├── client/            React + Vite (halaman /kirim, /wall, /moderasi)
 ├── design/            Sumber desain kanvas
 ├── Dockerfile         Image production
 ├── Dockerfile.dev     Image development
@@ -26,20 +27,41 @@ Desain lengkapnya ada di [`design/`](design/README.md).
 └── compose.dev.yml    Menjalankan development (hot reload)
 ```
 
+## Alur selfie dan moderasi
+
+1. Jemaat memilih foto (kamera depan atau galeri). Foto dipotong persegi dan dikompres di ponsel (720 px, WebP ±60 KB), lalu langsung diunggah di latar belakang ke `POST /api/foto` sambil jemaat menulis.
+2. Server memproses ulang foto dengan sharp: 512 px persegi, WebP, orientasi kamera diikuti, EXIF dan lokasi GPS dibuang. Nama file = SHA-256 isinya.
+3. Ucapan dikirim dengan `fotoId`. **Ucapan tanpa foto langsung tampil di wall; ucapan berfoto masuk antrean `/moderasi`.**
+4. Tim multimedia memilih **Tampilkan dengan foto**, **Tanpa foto** (ucapan tampil, foto dibuang), atau **Sembunyikan**. Keputusan bisa dibatalkan dari riwayat; ucapan yang sudah tampil akan ditarik lagi dari wall.
+5. Ponsel pengirim langsung dikabari keputusannya. Tombol efek tetap tersedia selama menunggu.
+
+Supaya wall tidak bolak-balik meminta gambar:
+
+- `/foto/<hash>.webp` dikirim dengan `Cache-Control: public, max-age=31536000, immutable`, jadi tiap foto hanya diunduh sekali.
+- Wall mengunduh dan men-decode foto begitu ucapan datang, sebelum kartunya mendapat giliran.
+
+Pembersihan otomatis (saat server mulai dan tiap 5 menit):
+
+- Foto yang diunggah tetapi tidak pernah dikirim bersama ucapan dihapus setelah 1 jam.
+- Foto yang dibuang moderator disimpan 10 menit (agar keputusan bisa dibatalkan), lalu dihapus.
+
+Setelah acara selesai, hapus folder foto (`/app/data/foto` di volume `ucapan-data`) bila foto jemaat tidak perlu disimpan.
+
 ## Development dengan Docker (hot reload)
 
 ```bash
 docker compose -f compose.dev.yml up --build
 ```
 
-- Client (Vite): http://localhost:5173/kirim dan http://localhost:5173/wall
+- Client (Vite): http://localhost:5173/kirim, http://localhost:5173/wall, http://localhost:5173/moderasi
 - Server (Express): http://localhost:3000/api/health
+- PIN moderasi development: `1225` (ganti dengan `MODERASI_PIN=… docker compose -f compose.dev.yml up`)
 
 Folder `client/` dan `server/` di-mount ke container:
 
 - Mengubah file di `client/src` langsung memperbarui browser lewat Vite HMR, tanpa reload.
 - Mengubah file di `server/src` membuat Node memulai ulang server (`node --watch`).
-- Vite meneruskan `/socket.io` dan `/api` ke service `server`, jadi client cukup terhubung ke origin yang sama.
+- Vite meneruskan `/socket.io`, `/api`, dan `/foto` ke service `server`, jadi client cukup terhubung ke origin yang sama.
 
 Di Docker Desktop (macOS/Windows), kalau HMR tidak bereaksi saat file berubah, nyalakan polling:
 
@@ -55,18 +77,27 @@ docker compose -f compose.dev.yml up --build --renew-anon-volumes
 
 ## Production dengan Docker
 
+Atur PIN moderasi, lalu jalankan:
+
 ```bash
-docker compose up -d --build
+MODERASI_PIN=ganti-dengan-pin-rahasia docker compose up -d --build
 ```
 
-Buka `http://<alamat-server>:3000/kirim` di ponsel jemaat dan `http://<alamat-server>:3000/wall` di PC layar LED (mode layar penuh, F11).
+Atau simpan di file `.env` di samping `compose.yml`:
 
-- Satu container: Express menyajikan hasil build React sekaligus Socket.IO.
+```
+MODERASI_PIN=ganti-dengan-pin-rahasia
+```
+
+Buka `http://<alamat-server>:3000/kirim` di ponsel jemaat, `http://<alamat-server>:3000/wall` di PC layar LED (mode layar penuh, F11), dan `http://<alamat-server>:3000/moderasi` di laptop atau tablet tim multimedia.
+
+- Satu container: Express menyajikan hasil build React sekaligus Socket.IO dan foto.
 - Berjalan sebagai user non-root dan punya healthcheck di `/api/health`.
-- Ucapan disimpan di volume `ucapan-data` (`/app/data/ucapan.json`), jadi tidak hilang saat container dibuat ulang.
+- Ucapan dan foto disimpan di volume `ucapan-data` (`/app/data/ucapan.json` dan `/app/data/foto/`), jadi tidak hilang saat container dibuat ulang.
+- Bila `MODERASI_PIN` tidak diatur, server membuat PIN sementara dan menuliskannya di log (`docker compose logs app`). PIN ini berubah setiap container dimulai ulang.
 - Port bisa diganti: `PORT=8080 docker compose up -d`.
 
-Untuk dipakai di jaringan gereja, pasang reverse proxy dengan HTTPS (misalnya Caddy atau Nginx) di depan port 3000. Pastikan reverse proxy meneruskan koneksi WebSocket.
+Untuk dipakai di jaringan gereja, pasang reverse proxy dengan HTTPS (misalnya Caddy atau Nginx) di depan port 3000. Pastikan reverse proxy meneruskan koneksi WebSocket, mengizinkan unggahan sampai 8 MB, dan atur `TRUST_PROXY=1` agar batas unggahan per IP membaca alamat jemaat dengan benar.
 
 ## Tanpa Docker
 
@@ -74,7 +105,7 @@ Untuk dipakai di jaringan gereja, pasang reverse proxy dengan HTTPS (misalnya Ca
 npm install
 npm run dev     # server :3000 + Vite :5173
 npm run build   # build client ke client/dist
-NODE_ENV=production npm start   # Express menyajikan client/dist di :3000
+NODE_ENV=production MODERASI_PIN=… npm start   # Express menyajikan client/dist di :3000
 ```
 
 ## Konfigurasi (environment variable server)
@@ -83,29 +114,48 @@ NODE_ENV=production npm start   # Express menyajikan client/dist di :3000
 | --- | --- | --- |
 | `PORT` | `3000` | Port HTTP |
 | `DATA_FILE` | `server/data/ucapan.json` | File penyimpanan ucapan. Kosongkan (`DATA_FILE=`) untuk menyimpan di memori saja |
+| `FOTO_DIR` | folder `foto` di samping `DATA_FILE` | Folder foto selfie |
+| `MODERASI_PIN` | PIN sementara di log | PIN halaman `/moderasi` |
 | `SEND_COOLDOWN_MS` | `5000` | Jeda minimal antar kiriman dari satu ponsel |
 | `EFFECT_TOKEN_TTL_MS` | `600000` | Masa berlaku token efek (10 menit). Selama berlaku, token bisa dipakai berkali-kali |
 | `EFFECT_COOLDOWN_MS` | `3000` | Jeda minimal antar efek dari satu ucapan, berlaku untuk semua jenis efek |
+| `FOTO_MAX_BYTES` | `8388608` | Ukuran mentah maksimal satu unggahan foto (8 MB) |
+| `FOTO_RATE_MAX` | `20` | Unggahan foto maksimal per alamat IP dalam 10 menit |
+| `TRUST_PROXY` | kosong | Isi `1` bila server berada di balik reverse proxy |
 | `CORS_ORIGIN` | `http://localhost:5173` | Origin Socket.IO saat development |
 
 ## Event Socket.IO
 
 | Arah | Event | Data |
 | --- | --- | --- |
-| Ponsel → server | `ucapan:kirim` | `{ nama, ucapan }` → ack `{ ok, id, nomor, token, cooldownMs }` atau `{ ok: false, error }` |
-| Ponsel → server | `efek:kirim` | `{ token, tipe }` → ack `{ ok, cooldownMs }`, atau `{ ok: false, retryInMs }` saat masih jeda, atau `{ ok: false, expired: true }` bila token habis |
-| Wall → server | `wall:gabung` | ack `{ ok, ucapan: [...] }` (seluruh koleksi) |
-| Server → wall | `ucapan:baru` | `{ id, nama, ucapan, createdAt }` |
+| Ponsel → server | `ucapan:kirim` | `{ nama, ucapan, fotoId? }` → ack `{ ok, id, nomor, menunggu, token, cooldownMs }`, atau `{ ok: false, fotoGagal: true }` bila foto tidak ditemukan, atau `{ ok: false, error }` |
+| Ponsel → server | `ucapan:pantau` | `{ id }` → ack `{ ok, status }` (dipakai setelah tersambung ulang) |
+| Server → ponsel | `ucapan:status` | `{ id, status }`, status: `menunggu`, `tampil`, `teks`, `sembunyi` |
+| Ponsel → server | `efek:kirim` | `{ token, tipe }` → ack `{ ok, cooldownMs }`, atau `{ ok: false, retryInMs }` saat masih jeda, atau `{ ok: false, expired: true }` bila token habis atau ucapan disembunyikan |
+| Wall → server | `wall:gabung` | ack `{ ok, ucapan: [...] }` (ucapan yang sudah tampil) |
+| Server → wall | `ucapan:baru` | `{ id, nama, ucapan, foto, createdAt }`, `foto` berupa URL atau `null` |
+| Server → wall | `ucapan:hapus` | `{ id }` (keputusan moderasi dibatalkan) |
 | Server → wall | `efek` | `{ type, name }` |
+| Moderasi → server | `moderasi:gabung` | `{ pin }` → ack `{ ok, menunggu, riwayat, jumlah }`. Dikunci 5 menit setelah 5 PIN salah |
+| Moderasi → server | `moderasi:putuskan` | `{ id, keputusan }`, keputusan: `tampil`, `teks`, `sembunyi` |
+| Moderasi → server | `moderasi:batalkan` | `{ id }` |
+| Moderasi → server | `moderasi:keluar` | mencabut akses moderator dari koneksi ini |
+| Server → moderasi | `moderasi:status` | `{ menunggu, riwayat, jumlah }` setiap ada perubahan |
 
-REST: `GET /api/health`, `GET /api/ucapan`.
+REST:
+
+- `GET /api/health`
+- `GET /api/ucapan` (hanya ucapan yang sudah tampil)
+- `POST /api/foto` (badan request: gambar mentah) → `{ ok, fotoId, url }`
+- `GET /foto/<hash>.webp`
 
 ## Mode uji `/wall`
 
-- `/wall?demo=1`: memutar ucapan dan efek contoh tanpa server.
+- `/wall?demo=1`: memutar ucapan (termasuk satu kartu berfoto) dan efek contoh tanpa server.
 - `/wall?debug=1`: menampilkan fase kartu, jumlah antrean, dan efek di pojok bawah.
+- `/wall?arah=bawah`, `miring`, atau `atas`: semua boneka efek muncul dari satu arah, untuk mengecek tampilannya. Bisa digabung, misalnya `/wall?demo=1&arah=atas`.
 
 ## Catatan
 
-- Belum ada moderasi: ucapan langsung tampil di layar. Untuk acara besar, pertimbangkan halaman moderasi bagi tim multimedia.
-- Penyimpanan berupa satu file JSON. Ini cukup untuk satu acara, tetapi untuk banyak acara atau banyak server, pindahkan ke database.
+- Penyimpanan berupa satu file JSON dan folder foto. Ini cukup untuk satu acara, tetapi untuk banyak acara atau banyak server, pindahkan ke database dan object storage (misalnya S3 atau Cloudflare R2).
+- Ucapan tanpa foto tidak dimoderasi. Bila perlu, alur moderasi bisa diperluas ke semua ucapan.
