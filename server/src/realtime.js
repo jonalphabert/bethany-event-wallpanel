@@ -27,16 +27,20 @@ function moderasiItem(it, fotos) {
     foto: it.foto ? fotos.url(it.foto) : null,
     createdAt: it.createdAt,
     keputusan: it.keputusan || null,
-    diputuskanPada: it.diputuskanPada || null
+    diputuskanPada: it.diputuskanPada || null,
+    otomatis: it.otomatis === true,
+    kataKasar: it.kataKasar || null
   };
 }
 
-/** Status yang dikirim ke ponsel pengirim: menunggu | tampil | teks | sembunyi */
+/** Status yang dikirim ke ponsel pengirim: menunggu | tampil | teks | sembunyi | otomatis */
 function statusPengirim(it) {
-  return it.status === 'menunggu' ? 'menunggu' : it.keputusan || 'tampil';
+  if (it.status === 'menunggu') return 'menunggu';
+  if (it.otomatis) return 'otomatis';
+  return it.keputusan || 'tampil';
 }
 
-export function setupRealtime(io, { store, tokens, fotos, config }) {
+export function setupRealtime(io, { store, tokens, fotos, config, kataKasar }) {
   const pinDigest = digest(config.moderasiPin);
   // Lima PIN salah per alamat IP dalam 5 menit, lalu ditolak sementara
   const pinGagal = new RateLimiter(5, 5 * 60 * 1000);
@@ -91,10 +95,23 @@ export function setupRealtime(io, { store, tokens, fotos, config }) {
       }
 
       lastSentAt = now;
-      const item = store.add({ ...result.value, foto });
+      // Kata kasar di nama atau ucapan: langsung diturunkan, tidak pernah sampai ke wall
+      const kataNama = kataKasar?.cek(result.value.nama);
+      const kataUcapan = kataNama ? null : kataKasar?.cek(result.value.ucapan);
+      const terdeteksi = kataNama || kataUcapan ? { kolom: kataNama ? 'nama' : 'ucapan', kata: kataNama || kataUcapan } : null;
+      const item = store.add({ ...result.value, foto, kataKasar: terdeteksi });
       if (foto) fotos.lepas(foto);
-      const token = tokens.issue(item.nama, item.id);
 
+      if (item.otomatis) {
+        console.log(`[kata-kasar] Ucapan ${item.id} diturunkan otomatis (${terdeteksi.kolom}: "${terdeteksi.kata}")`);
+        // Tetap dipantau: bila tim multimedia membatalkan, ponsel pengirim ikut dikabari
+        pengirim.set(item.id, socket.id);
+        kabariModerasi();
+        ack({ ok: true, id: item.id, nomor: store.items.length, menunggu: false, otomatis: true, token: null });
+        return;
+      }
+
+      const token = tokens.issue(item.nama, item.id);
       if (item.status === 'tampil') {
         io.to(WALL_ROOM).emit('ucapan:baru', publicItem(item, fotos));
       } else {
@@ -119,7 +136,7 @@ export function setupRealtime(io, { store, tokens, fotos, config }) {
         if (typeof ack === 'function') ack({ ok: false });
         return;
       }
-      if (item.status === 'menunggu') pengirim.set(item.id, socket.id);
+      if (item.status === 'menunggu' || item.otomatis) pengirim.set(item.id, socket.id);
       if (typeof ack === 'function') ack({ ok: true, status: statusPengirim(item) });
     });
 

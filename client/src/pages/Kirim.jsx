@@ -203,7 +203,7 @@ export default function Kirim() {
       setEffectStatus(null);
       setEffectError('');
       setItemId(res.id);
-      setModerasi(res.menunggu ? 'menunggu' : null);
+      setModerasi(res.otomatis ? 'otomatis' : res.menunggu ? 'menunggu' : null);
       setBerfoto(!!fotoId);
       setStatus('terkirim');
     } else if (res.fotoGagal) {
@@ -257,7 +257,7 @@ export default function Kirim() {
     hapusFoto();
   }
 
-  const disembunyikan = moderasi === 'sembunyi';
+  const disembunyikan = moderasi === 'sembunyi' || moderasi === 'otomatis';
   // Ucapan tanpa foto yang ditahan mode senyap belum boleh mengirim efek
   const ditahan = moderasi === 'menunggu' && !berfoto;
   const effectLocked = effectStatus !== null || disembunyikan || ditahan;
@@ -431,14 +431,20 @@ export default function Kirim() {
             <div className="done" role="status">
               <Envelope foto={moderasi && berfoto ? foto.preview : null} />
               <div className="done__text">
-                <h1 className="title title--done">Ucapanmu sudah masuk antrean. Selamat Natal!</h1>
-                <p className="muted">
-                  {!moderasi
-                    ? 'Nantikan namamu tampil di layar gereja.'
-                    : berfoto
-                      ? 'Ucapan dan fotomu tampil di layar setelah disetujui.'
-                      : 'Ucapanmu tampil di layar setelah disetujui.'}
-                </p>
+                {moderasi === 'otomatis' ? (
+                  <h1 className="title title--done">Ucapanmu belum bisa ditampilkan.</h1>
+                ) : (
+                  <>
+                    <h1 className="title title--done">Ucapanmu sudah masuk antrean. Selamat Natal!</h1>
+                    <p className="muted">
+                      {!moderasi
+                        ? 'Nantikan namamu tampil di layar gereja.'
+                        : berfoto
+                          ? 'Ucapan dan fotomu tampil di layar setelah disetujui.'
+                          : 'Ucapanmu tampil di layar setelah disetujui.'}
+                    </p>
+                  </>
+                )}
               </div>
 
               {moderasi && <ModerasiNote status={moderasi} berfoto={berfoto} />}
@@ -482,7 +488,8 @@ const MODERASI_TEKS = {
   menunggu: 'Sedang diperiksa tim multimedia. Biasanya kurang dari satu menit.',
   tampil: 'Disetujui! Ucapan dan fotomu sudah tampil di layar gereja.',
   teks: 'Ucapanmu tampil di layar tanpa foto.',
-  sembunyi: 'Ucapan ini tidak ditampilkan oleh tim multimedia.'
+  sembunyi: 'Ucapan ini tidak ditampilkan oleh tim multimedia.',
+  otomatis: 'Ucapan ini tidak ditampilkan karena mengandung kata yang kurang pantas. Yuk tulis ucapan lain yang membangun.'
 };
 
 function ModerasiNote({ status, berfoto }) {

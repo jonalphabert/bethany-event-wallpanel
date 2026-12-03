@@ -6,7 +6,7 @@ import path from 'node:path';
  * Status ucapan:
  * - tampil: ada di koleksi wall
  * - menunggu: membawa selfie, atau ditahan karena mode senyap aktif, menunggu keputusan tim multimedia
- * - disembunyikan: ditolak tim multimedia
+ * - disembunyikan: ditolak tim multimedia, atau diturunkan otomatis karena mengandung kata kasar
  *
  * Keputusan moderasi: 'tampil' (dengan foto), 'teks' (tampil tanpa foto), 'sembunyi'.
  */
@@ -73,7 +73,30 @@ export class UcapanStore {
     return c;
   }
 
-  add({ nama, ucapan, foto = null }) {
+  /**
+   * Menambah ucapan. `kataKasar` ({ kolom, kata }) diisi bila pendeteksi menemukan kata kasar:
+   * ucapan langsung disembunyikan dan tercatat di riwayat moderasi supaya bisa dibatalkan.
+   */
+  add({ nama, ucapan, foto = null, kataKasar = null }) {
+    if (kataKasar) {
+      const now = new Date().toISOString();
+      const item = {
+        id: randomUUID(),
+        nama,
+        ucapan,
+        foto,
+        status: 'disembunyikan',
+        createdAt: now,
+        keputusan: 'sembunyi',
+        diputuskanPada: now,
+        fotoDibuang: true,
+        otomatis: true,
+        kataKasar
+      };
+      this.items.push(item);
+      this.scheduleSave();
+      return item;
+    }
     const item = {
       id: randomUUID(),
       nama,
@@ -98,6 +121,7 @@ export class UcapanStore {
     item.status = keputusan === 'sembunyi' ? 'disembunyikan' : 'tampil';
     item.fotoDibuang = keputusan !== 'tampil';
     item.ditahan = false;
+    item.otomatis = false;
     this.scheduleSave();
     return item;
   }
@@ -111,6 +135,8 @@ export class UcapanStore {
     item.keputusan = null;
     item.diputuskanPada = null;
     item.fotoDibuang = false;
+    // Keputusan otomatis dibatalkan: tim multimedia yang memutuskan (kataKasar tetap disimpan sebagai catatan)
+    item.otomatis = false;
     if (item.foto && !fotoMasihAda(item.foto)) item.foto = null;
     // Ucapan tanpa foto yang kembali ke antrean juga ditahan dari efek
     if (!item.foto) item.ditahan = true;

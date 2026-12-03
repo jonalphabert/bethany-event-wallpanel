@@ -35,6 +35,17 @@ Desain lengkapnya ada di [`design/`](design/README.md).
 4. Tim multimedia memilih **Tampilkan dengan foto**, **Tanpa foto** (ucapan tampil, foto dibuang), atau **Sembunyikan**. Keputusan bisa dibatalkan dari riwayat; ucapan yang sudah tampil akan ditarik lagi dari wall.
 5. Ponsel pengirim langsung dikabari keputusannya. Tombol efek tetap tersedia selama menunggu.
 
+### Penyaring kata kasar
+
+Setiap ucapan (nama dan isi) diperiksa di server sebelum disimpan. Bila mengandung kata kasar, ucapan **langsung diturunkan**: tidak pernah tampil di wall, tidak mendapat token efek, dan ponsel pengirim melihat pesan bahwa ucapannya tidak ditampilkan karena mengandung kata yang kurang pantas.
+
+- Ucapan yang diturunkan muncul di riwayat `/moderasi` dengan label **Diturunkan otomatis**, beserta isi ucapan dan kata yang terdeteksi. Bila ternyata salah tangkap, tekan **Batalkan**: ucapan masuk antrean dan tim multimedia bisa menampilkannya.
+- Penyamaran yang tetap terdeteksi: huruf diulang (`anjiiing`), angka dan simbol (`k0nt0l`, `4nj1n9`, `$hit`, `@su`, `p|_|ki`), sensor bintang (`f*ck`, `k*nt*l`), dieja dengan spasi atau tanda baca (`k o n t o l`, `a.n.j.i.n.g`, `kon-tol`), huruf beraksen (`ànjíng`), huruf Kiril/Yunani yang mirip, huruf lebar penuh atau matematis (`ｋｏｎｔｏｌ`, `𝐤𝐨𝐧𝐭𝐨𝐥`), huruf emoji (`🅰🅽🅹🅸🅽🅶`), dan karakter tak terlihat (zero-width).
+- Kata pendek yang juga menjadi bagian kata wajar (misalnya `tai` di "pantai", `asu` di "masuk") hanya dicocokkan sebagai kata utuh, supaya ucapan wajar tidak ikut turun. Gabungan antarkata juga harus pas di batas kata, jadi "dan jingle" tidak dianggap kata kasar.
+- Daftar bawaan ada di `server/src/kataKasar/daftar.js`. Kata yang sering dipakai wajar di acara Natal (misalnya "babi" untuk babi panggang) sengaja tidak dimasukkan.
+- Tambah kata lewat `BADWORDS_FILE` (satu kata per baris, `#` untuk komentar): `kata` dicocokkan sebagai kata utuh, `*kata*` dicocokkan di mana pun di dalam kata. Kecualikan kata yang salah tangkap (misalnya nama jemaat) lewat `BADWORDS_ALLOW=kata1,kata2`. Keduanya dibaca saat server dimulai.
+- Uji penyaring: `npm test --workspace server`.
+
 ### Mode senyap
 
 Di `/moderasi` ada sakelar **Mode senyap**. Saat aktif, **semua** ucapan baru (termasuk yang tanpa foto) ditahan di antrean dan baru tampil di wall setelah disetujui tim multimedia.
@@ -131,15 +142,17 @@ NODE_ENV=production MODERASI_PIN=… npm start   # Express menyajikan client/dis
 | `FOTO_MAX_BYTES` | `8388608` | Ukuran mentah maksimal satu unggahan foto (8 MB) |
 | `FOTO_RATE_MAX` | `20` | Unggahan foto maksimal per alamat IP dalam 10 menit |
 | `TRUST_PROXY` | kosong | Isi `1` bila server berada di balik reverse proxy |
+| `BADWORDS_FILE` | kosong | File daftar kata kasar tambahan: `kata` (kata utuh) atau `*kata*` (di mana pun dalam kata), satu per baris |
+| `BADWORDS_ALLOW` | kosong | Kata yang tidak boleh dianggap kasar, dipisah koma |
 | `CORS_ORIGIN` | `http://localhost:5173` | Origin Socket.IO saat development |
 
 ## Event Socket.IO
 
 | Arah | Event | Data |
 | --- | --- | --- |
-| Ponsel → server | `ucapan:kirim` | `{ nama, ucapan, fotoId? }` → ack `{ ok, id, nomor, menunggu, token, cooldownMs }`, atau `{ ok: false, fotoGagal: true }` bila foto tidak ditemukan, atau `{ ok: false, error }` |
+| Ponsel → server | `ucapan:kirim` | `{ nama, ucapan, fotoId? }` → ack `{ ok, id, nomor, menunggu, token, cooldownMs }`, atau `{ ok, id, otomatis: true, token: null }` bila diturunkan karena kata kasar, atau `{ ok: false, fotoGagal: true }` bila foto tidak ditemukan, atau `{ ok: false, error }` |
 | Ponsel → server | `ucapan:pantau` | `{ id }` → ack `{ ok, status }` (dipakai setelah tersambung ulang) |
-| Server → ponsel | `ucapan:status` | `{ id, status }`, status: `menunggu`, `tampil`, `teks`, `sembunyi` |
+| Server → ponsel | `ucapan:status` | `{ id, status }`, status: `menunggu`, `tampil`, `teks`, `sembunyi`, `otomatis` (diturunkan karena kata kasar) |
 | Ponsel → server | `efek:kirim` | `{ token, tipe }` → ack `{ ok, cooldownMs }`, atau `{ ok: false, retryInMs }` saat masih jeda, atau `{ ok: false, expired: true }` bila token habis atau ucapan disembunyikan |
 | Wall → server | `wall:gabung` | ack `{ ok, ucapan: [...] }` (ucapan yang sudah tampil) |
 | Server → wall | `ucapan:baru` | `{ id, nama, ucapan, foto, createdAt }`, `foto` berupa URL atau `null` |
@@ -149,7 +162,7 @@ NODE_ENV=production MODERASI_PIN=… npm start   # Express menyajikan client/dis
 | Moderasi → server | `moderasi:putuskan` | `{ id, keputusan }`, keputusan: `tampil`, `teks`, `sembunyi` |
 | Moderasi → server | `moderasi:batalkan` | `{ id }` |
 | Moderasi → server | `moderasi:keluar` | mencabut akses moderator dari koneksi ini |
-| Server → moderasi | `moderasi:status` | `{ menunggu, riwayat, jumlah }` setiap ada perubahan |
+| Server → moderasi | `moderasi:status` | `{ menunggu, riwayat, jumlah }` setiap ada perubahan. Item memuat `otomatis` dan `kataKasar: { kolom, kata }` bila terdeteksi kata kasar |
 
 REST:
 
@@ -167,4 +180,4 @@ REST:
 ## Catatan
 
 - Penyimpanan berupa satu file JSON dan folder foto. Ini cukup untuk satu acara, tetapi untuk banyak acara atau banyak server, pindahkan ke database dan object storage (misalnya S3 atau Cloudflare R2).
-- Ucapan tanpa foto tidak dimoderasi. Bila perlu, alur moderasi bisa diperluas ke semua ucapan.
+- Ucapan tanpa foto tidak dimoderasi manual (kecuali mode senyap), tetapi tetap melewati penyaring kata kasar. Bila perlu, alur moderasi bisa diperluas ke semua ucapan.
