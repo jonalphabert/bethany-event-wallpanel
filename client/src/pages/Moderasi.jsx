@@ -9,8 +9,19 @@ const HASIL = {
   tampil: 'Tampil dengan foto',
   tampilTeks: 'Tampil',
   teks: 'Tampil tanpa foto',
-  sembunyi: 'Disembunyikan'
+  sembunyi: 'Disembunyikan',
+  otomatis: 'Diturunkan otomatis'
 };
+
+const KOLOM = { nama: 'nama', ucapan: 'ucapan' };
+
+function CatatanKataKasar({ info }) {
+  return (
+    <p className="mod-kasar">
+      Kata kasar terdeteksi di {KOLOM[info.kolom] || 'ucapan'}: <b>{info.kata}</b>
+    </p>
+  );
+}
 
 function waktuLalu(iso, now) {
   const menit = Math.floor(Math.max(0, now - Date.parse(iso)) / 60000);
@@ -256,6 +267,7 @@ export default function Moderasi() {
                     <span className="mod-card__time">{waktuLalu(m.createdAt, now)}</span>
                   </div>
                   <p className="mod-card__text">{m.ucapan}</p>
+                  {m.kataKasar && <CatatanKataKasar info={m.kataKasar} />}
                   {m.foto ? (
                   <div className="mod-actions">
                     <button
@@ -329,8 +341,8 @@ export default function Moderasi() {
               {riwayat.map((r) => (
                 <li key={r.id}>
                   <b>{r.nama}</b>
-                  <span className={`mod-badge mod-badge--${r.keputusan}`}>
-                    {r.keputusan === 'tampil' && !r.foto ? HASIL.tampilTeks : HASIL[r.keputusan]}
+                  <span className={`mod-badge mod-badge--${r.otomatis ? 'otomatis' : r.keputusan}`}>
+                    {r.otomatis ? HASIL.otomatis : r.keputusan === 'tampil' && !r.foto ? HASIL.tampilTeks : HASIL[r.keputusan]}
                   </span>
                   <span className="mod-card__time">{waktuLalu(r.diputuskanPada, now)}</span>
                   <button
@@ -342,6 +354,12 @@ export default function Moderasi() {
                   >
                     Batalkan
                   </button>
+                  {r.otomatis && (
+                    <div className="mod-history__detail">
+                      <span className="mod-history__ucapan">“{r.ucapan}”</span>
+                      {r.kataKasar && <CatatanKataKasar info={r.kataKasar} />}
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>
