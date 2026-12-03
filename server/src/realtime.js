@@ -44,6 +44,7 @@ export function setupRealtime(io, { store, tokens, fotos, config }) {
   const pengirim = new Map();
 
   const snapshot = () => ({
+    silent: store.silent,
     menunggu: store.pending().map((it) => moderasiItem(it, fotos)),
     riwayat: store.recentDecisions(8).map((it) => moderasiItem(it, fotos)),
     jumlah: store.counts()
@@ -97,7 +98,7 @@ export function setupRealtime(io, { store, tokens, fotos, config }) {
       if (item.status === 'tampil') {
         io.to(WALL_ROOM).emit('ucapan:baru', publicItem(item, fotos));
       } else {
-        // Ucapan berfoto menunggu persetujuan tim multimedia
+        // Ucapan berfoto, atau semua ucapan saat mode senyap, menunggu persetujuan tim multimedia
         pengirim.set(item.id, socket.id);
         kabariModerasi();
       }
@@ -130,7 +131,15 @@ export function setupRealtime(io, { store, tokens, fotos, config }) {
         ack({ ok: false, error: 'Efek tidak dikenal.' });
         return;
       }
-      const res = tokens.use(payload?.token);
+      // Ucapan yang ditahan mode senyap belum boleh memunculkan namanya di wall
+      const res = tokens.use(payload?.token, (id) => {
+        const it = id ? store.get(id) : null;
+        return !!it && it.status === 'menunggu' && it.ditahan === true;
+      });
+      if (res.blocked) {
+        ack({ ok: false, ditahan: true, error: 'Efek bisa dikirim setelah ucapanmu disetujui.' });
+        return;
+      }
       if (res.expired) {
         ack({ ok: false, expired: true, error: 'Waktu kirim efek untuk ucapan ini sudah habis.' });
         return;
@@ -185,6 +194,23 @@ export function setupRealtime(io, { store, tokens, fotos, config }) {
       kabariPengirim(item);
       kabariModerasi();
       ack({ ok: true });
+    });
+
+    // Mode senyap: semua ucapan baru ditahan dulu sampai disetujui
+    socket.on('moderasi:silent', async (payload, ack) => {
+      if (typeof ack !== 'function') return;
+      if (!socket.data.moderator) {
+        ack({ ok: false, error: 'Masuk dengan PIN terlebih dahulu.' });
+        return;
+      }
+      if (typeof payload?.aktif !== 'boolean') {
+        ack({ ok: false, error: 'Permintaan tidak valid.' });
+        return;
+      }
+      await store.setSilent(payload.aktif);
+      console.log(`[moderasi] Mode senyap ${store.silent ? 'dinyalakan' : 'dimatikan'}`);
+      kabariModerasi();
+      ack({ ok: true, silent: store.silent });
     });
 
     socket.on('moderasi:batalkan', (payload, ack) => {

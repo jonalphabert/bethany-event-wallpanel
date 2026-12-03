@@ -5,7 +5,7 @@ import path from 'node:path';
 /**
  * Status ucapan:
  * - tampil: ada di koleksi wall
- * - menunggu: membawa selfie, menunggu keputusan tim multimedia
+ * - menunggu: membawa selfie, atau ditahan karena mode senyap aktif, menunggu keputusan tim multimedia
  * - disembunyikan: ditolak tim multimedia
  *
  * Keputusan moderasi: 'tampil' (dengan foto), 'teks' (tampil tanpa foto), 'sembunyi'.
@@ -19,7 +19,11 @@ export const KEPUTUSAN = ['tampil', 'teks', 'sembunyi'];
 export class UcapanStore {
   constructor(dataFile) {
     this.dataFile = dataFile || null;
+    // Pengaturan (mode senyap) disimpan terpisah di samping file data
+    this.settingsFile = this.dataFile ? path.join(path.dirname(this.dataFile), 'pengaturan.json') : null;
     this.items = [];
+    // Mode senyap: semua ucapan baru ditahan dulu sampai disetujui tim multimedia
+    this.silent = false;
     this.saveTimer = null;
   }
 
@@ -33,6 +37,12 @@ export class UcapanStore {
     } catch (err) {
       if (err.code !== 'ENOENT') console.warn('[store] Gagal membaca data:', err.message);
     }
+    try {
+      const settings = JSON.parse(await fs.readFile(this.settingsFile, 'utf8'));
+      this.silent = settings?.silent === true;
+    } catch (err) {
+      if (err.code !== 'ENOENT') console.warn('[store] Gagal membaca pengaturan:', err.message);
+    }
   }
 
   get(id) {
@@ -44,7 +54,7 @@ export class UcapanStore {
     return this.items.filter((it) => it.status === 'tampil');
   }
 
-  /** Ucapan berfoto yang menunggu keputusan, yang terlama lebih dulu. */
+  /** Ucapan yang menunggu keputusan (berfoto atau ditahan mode senyap), yang terlama lebih dulu. */
   pending() {
     return this.items.filter((it) => it.status === 'menunggu');
   }
@@ -69,9 +79,11 @@ export class UcapanStore {
       nama,
       ucapan,
       foto,
-      status: foto ? 'menunggu' : 'tampil',
+      status: foto || this.silent ? 'menunggu' : 'tampil',
       createdAt: new Date().toISOString()
     };
+    // Ditandai supaya nama pengirim tidak muncul di wall (lewat efek) sebelum disetujui
+    if (!foto && this.silent) item.ditahan = true;
     this.items.push(item);
     this.scheduleSave();
     return item;
@@ -85,6 +97,7 @@ export class UcapanStore {
     item.diputuskanPada = new Date().toISOString();
     item.status = keputusan === 'sembunyi' ? 'disembunyikan' : 'tampil';
     item.fotoDibuang = keputusan !== 'tampil';
+    item.ditahan = false;
     this.scheduleSave();
     return item;
   }
@@ -99,6 +112,8 @@ export class UcapanStore {
     item.diputuskanPada = null;
     item.fotoDibuang = false;
     if (item.foto && !fotoMasihAda(item.foto)) item.foto = null;
+    // Ucapan tanpa foto yang kembali ke antrean juga ditahan dari efek
+    if (!item.foto) item.ditahan = true;
     this.scheduleSave();
     return { item, sebelumnya };
   }
@@ -125,6 +140,20 @@ export class UcapanStore {
     }
     if (changed) this.scheduleSave();
     return keep;
+  }
+
+  /** Menyalakan atau mematikan mode senyap; disimpan segera. */
+  async setSilent(aktif) {
+    this.silent = aktif === true;
+    if (!this.settingsFile) return;
+    try {
+      await fs.mkdir(path.dirname(this.settingsFile), { recursive: true });
+      const tmp = `${this.settingsFile}.tmp`;
+      await fs.writeFile(tmp, JSON.stringify({ silent: this.silent }, null, 2));
+      await fs.rename(tmp, this.settingsFile);
+    } catch (err) {
+      console.error('[store] Gagal menyimpan pengaturan:', err.message);
+    }
   }
 
   scheduleSave() {
@@ -176,20 +205,22 @@ export class EffectTokens {
 
   /**
    * Memakai token untuk satu efek.
-   * Hasil: { nama } bila boleh, { expired: true } bila token tidak berlaku,
-   * atau { retryInMs } bila masih dalam masa cooldown.
+   * Hasil: { nama, itemId } bila boleh, { expired: true } bila token tidak berlaku,
+   * { retryInMs } bila masih dalam masa cooldown,
+   * atau { blocked: true } bila `isBlocked(itemId)` menolak (misalnya ucapan masih ditahan).
    */
-  use(token) {
+  use(token, isBlocked) {
     const entry = typeof token === 'string' ? this.tokens.get(token) : undefined;
     const now = Date.now();
     if (!entry || entry.expiresAt < now) {
       if (entry) this.tokens.delete(token);
       return { expired: true };
     }
+    if (isBlocked?.(entry.itemId)) return { blocked: true };
     const wait = entry.lastUsedAt + this.cooldownMs - now;
     if (wait > 0) return { retryInMs: wait };
     entry.lastUsedAt = now;
-    return { nama: entry.nama };
+    return { nama: entry.nama, itemId: entry.itemId };
   }
 
   /** Mencabut token milik ucapan yang disembunyikan tim multimedia. */

@@ -7,6 +7,7 @@ const PIN_KEY = 'salam-natal:pin-moderasi';
 
 const HASIL = {
   tampil: 'Tampil dengan foto',
+  tampilTeks: 'Tampil',
   teks: 'Tampil tanpa foto',
   sembunyi: 'Disembunyikan'
 };
@@ -45,6 +46,7 @@ export default function Moderasi() {
   const [busy, setBusy] = useState({});
   const [aksiError, setAksiError] = useState('');
   const [now, setNow] = useState(() => Date.now());
+  const [silentBusy, setSilentBusy] = useState(false);
   const pinRef = useRef(null);
 
   async function gabung(p, otomatis = false) {
@@ -54,7 +56,7 @@ export default function Moderasi() {
     if (res.ok) {
       pinRef.current = p;
       simpanPin(p);
-      setData({ menunggu: res.menunggu, riwayat: res.riwayat, jumlah: res.jumlah });
+      setData({ silent: res.silent, menunggu: res.menunggu, riwayat: res.riwayat, jumlah: res.jumlah });
       setAuth('masuk');
       setPin('');
       return;
@@ -127,6 +129,15 @@ export default function Moderasi() {
     if (!res.ok) setAksiError(res.timeout ? 'Koneksi terputus. Coba lagi.' : res.error);
   }
 
+  async function ubahSilent(aktif) {
+    setSilentBusy(true);
+    setAksiError('');
+    const res = await emitWithAck('moderasi:silent', { aktif });
+    setSilentBusy(false);
+    if (res.ok) setData((d) => (d ? { ...d, silent: res.silent } : d));
+    else setAksiError(res.timeout ? 'Koneksi terputus. Coba lagi.' : res.error);
+  }
+
   if (auth !== 'masuk') {
     return (
       <div className="mod mod--login">
@@ -137,7 +148,7 @@ export default function Moderasi() {
             <span>· Moderasi</span>
           </div>
           <h1 className="mod-title">Masuk tim multimedia</h1>
-          <p className="mod-muted">Masukkan PIN untuk memeriksa ucapan berfoto sebelum tampil di layar gereja.</p>
+          <p className="mod-muted">Masukkan PIN untuk memeriksa ucapan sebelum tampil di layar gereja.</p>
           <form className="mod-login__form" onSubmit={masuk}>
             <label htmlFor="pin" className="label">PIN moderasi</label>
             <input
@@ -165,7 +176,7 @@ export default function Moderasi() {
     );
   }
 
-  const { menunggu = [], riwayat = [], jumlah = {} } = data || {};
+  const { silent = false, menunggu = [], riwayat = [], jumlah = {} } = data || {};
 
   return (
     <div className="mod">
@@ -192,8 +203,37 @@ export default function Moderasi() {
       <main className="mod-main">
         <div className="mod-intro">
           <h1 className="mod-title">Menunggu persetujuan</h1>
-          <p className="mod-muted">Ucapan dengan selfie tampil di layar setelah disetujui. Ucapan tanpa foto langsung tampil dan tidak masuk daftar ini.</p>
+          <p className="mod-muted">
+            {silent
+              ? 'Mode senyap aktif: semua ucapan, dengan atau tanpa foto, ditahan di sini sampai disetujui.'
+              : 'Ucapan dengan selfie tampil di layar setelah disetujui. Ucapan tanpa foto langsung tampil dan tidak masuk daftar ini.'}
+          </p>
         </div>
+
+        <section className={`mod-silent${silent ? ' mod-silent--aktif' : ''}`} aria-labelledby="silent-judul">
+          <div className="mod-silent__text">
+            <h2 id="silent-judul" className="mod-silent__title">
+              Mode senyap <span className="mod-silent__state">{silent ? 'Aktif' : 'Nonaktif'}</span>
+            </h2>
+            <p className="mod-silent__desc">
+              {silent
+                ? 'Ucapan baru tidak langsung tampil di layar. Ucapan yang sudah ditahan tetap menunggu keputusanmu meski mode senyap dimatikan.'
+                : 'Nyalakan untuk menahan semua ucapan baru, termasuk yang tanpa foto, sebelum tampil di layar.'}
+            </p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={silent}
+            aria-labelledby="silent-judul"
+            className="mod-switch"
+            disabled={silentBusy}
+            aria-busy={silentBusy}
+            onClick={() => ubahSilent(!silent)}
+          >
+            <span className="mod-switch__knob" aria-hidden="true" />
+          </button>
+        </section>
 
         {aksiError && (
           <div className="alert" role="alert">
@@ -205,24 +245,23 @@ export default function Moderasi() {
           <div className="mod-grid">
             {menunggu.map((m) => (
               <article key={m.id} className="mod-card" aria-busy={!!busy[m.id]}>
-                <div className="mod-card__foto">
-                  {m.foto ? (
+                {m.foto && (
+                  <div className="mod-card__foto">
                     <img src={m.foto} alt={`Selfie dari ${m.nama}`} loading="lazy" />
-                  ) : (
-                    <span>Foto tidak tersedia</span>
-                  )}
-                </div>
+                  </div>
+                )}
                 <div className="mod-card__body">
                   <div className="mod-card__meta">
                     <h2 className="mod-card__name">{m.nama}</h2>
                     <span className="mod-card__time">{waktuLalu(m.createdAt, now)}</span>
                   </div>
                   <p className="mod-card__text">{m.ucapan}</p>
+                  {m.foto ? (
                   <div className="mod-actions">
                     <button
                       type="button"
                       className="btn btn--primary btn--sm mod-actions__wide"
-                      disabled={!!busy[m.id] || !m.foto}
+                      disabled={!!busy[m.id]}
                       aria-label={`Tampilkan ucapan ${m.nama} dengan foto`}
                       onClick={() => aksi('moderasi:putuskan', m.id, { keputusan: 'tampil' })}
                     >
@@ -247,6 +286,28 @@ export default function Moderasi() {
                       Sembunyikan
                     </button>
                   </div>
+                  ) : (
+                  <div className="mod-actions">
+                    <button
+                      type="button"
+                      className="btn btn--primary btn--sm"
+                      disabled={!!busy[m.id]}
+                      aria-label={`Tampilkan ucapan ${m.nama}`}
+                      onClick={() => aksi('moderasi:putuskan', m.id, { keputusan: 'tampil' })}
+                    >
+                      Tampilkan
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn--muted btn--sm"
+                      disabled={!!busy[m.id]}
+                      aria-label={`Sembunyikan ucapan ${m.nama}`}
+                      onClick={() => aksi('moderasi:putuskan', m.id, { keputusan: 'sembunyi' })}
+                    >
+                      Sembunyikan
+                    </button>
+                  </div>
+                  )}
                 </div>
               </article>
             ))}
@@ -255,7 +316,9 @@ export default function Moderasi() {
           <div className="mod-empty">
             <Star size={40} />
             <h2>Semua sudah diperiksa</h2>
-            <p className="mod-muted">Selfie baru akan muncul di sini secara otomatis.</p>
+            <p className="mod-muted">
+              {silent ? 'Ucapan baru akan muncul di sini secara otomatis.' : 'Selfie baru akan muncul di sini secara otomatis.'}
+            </p>
           </div>
         )}
 
@@ -266,7 +329,9 @@ export default function Moderasi() {
               {riwayat.map((r) => (
                 <li key={r.id}>
                   <b>{r.nama}</b>
-                  <span className={`mod-badge mod-badge--${r.keputusan}`}>{HASIL[r.keputusan]}</span>
+                  <span className={`mod-badge mod-badge--${r.keputusan}`}>
+                    {r.keputusan === 'tampil' && !r.foto ? HASIL.tampilTeks : HASIL[r.keputusan]}
+                  </span>
                   <span className="mod-card__time">{waktuLalu(r.diputuskanPada, now)}</span>
                   <button
                     type="button"
