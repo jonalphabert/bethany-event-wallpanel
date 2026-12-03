@@ -46,6 +46,8 @@ export default function Kirim() {
   const [itemId, setItemId] = useState(null);
   // menunggu | tampil | teks | sembunyi
   const [moderasi, setModerasi] = useState(null);
+  // Apakah ucapan terakhir dikirim bersama foto
+  const [berfoto, setBerfoto] = useState(false);
 
   useEffect(() => {
     getSocket();
@@ -202,6 +204,7 @@ export default function Kirim() {
       setEffectError('');
       setItemId(res.id);
       setModerasi(res.menunggu ? 'menunggu' : null);
+      setBerfoto(!!fotoId);
       setStatus('terkirim');
     } else if (res.fotoGagal) {
       setFoto((f) => ({ ...f, status: 'gagal', fotoId: null, error: res.error }));
@@ -224,6 +227,10 @@ export default function Kirim() {
     } else if (res.retryInMs) {
       // Server masih menghitung jeda (misalnya setelah memuat ulang halaman)
       startCooldown(res.retryInMs);
+    } else if (res.ditahan) {
+      // Ucapan masih ditahan mode senyap: efek bisa dicoba lagi setelah disetujui
+      setEffectStatus(null);
+      setEffectError(res.error);
     } else if (res.expired) {
       setEffectStatus('habis');
       setEffectError(res.error);
@@ -246,15 +253,19 @@ export default function Kirim() {
     setCooldownEnd(0);
     setItemId(null);
     setModerasi(null);
+    setBerfoto(false);
     hapusFoto();
   }
 
   const disembunyikan = moderasi === 'sembunyi';
-  const effectLocked = effectStatus !== null || disembunyikan;
+  // Ucapan tanpa foto yang ditahan mode senyap belum boleh mengirim efek
+  const ditahan = moderasi === 'menunggu' && !berfoto;
+  const effectLocked = effectStatus !== null || disembunyikan || ditahan;
   const sisaDetik = Math.max(1, Math.ceil((cooldownEnd - now) / 1000));
   const doneText = EFEK.find((f) => f.id === effect)?.done;
   let effectHint = 'Pilih efek. Efek muncul di layar bersama namamu.';
   if (disembunyikan) effectHint = 'Efek tidak tersedia untuk ucapan ini.';
+  else if (ditahan) effectHint = 'Efek bisa dikirim setelah ucapanmu disetujui.';
   else if (effectStatus === 'mengirim') effectHint = 'Mengirim efek…';
   else if (effectStatus === 'jeda') effectHint = `${doneText ? `${doneText} ` : ''}Efek berikutnya bisa dikirim dalam ${sisaDetik} detik.`;
   else if (effectError) effectHint = effectError;
@@ -418,15 +429,19 @@ export default function Kirim() {
             </form>
           ) : (
             <div className="done" role="status">
-              <Envelope foto={moderasi ? foto.preview : null} />
+              <Envelope foto={moderasi && berfoto ? foto.preview : null} />
               <div className="done__text">
                 <h1 className="title title--done">Ucapanmu sudah masuk antrean. Selamat Natal!</h1>
                 <p className="muted">
-                  {moderasi ? 'Ucapan dan fotomu tampil di layar setelah disetujui.' : 'Nantikan namamu tampil di layar gereja.'}
+                  {!moderasi
+                    ? 'Nantikan namamu tampil di layar gereja.'
+                    : berfoto
+                      ? 'Ucapan dan fotomu tampil di layar setelah disetujui.'
+                      : 'Ucapanmu tampil di layar setelah disetujui.'}
                 </p>
               </div>
 
-              {moderasi && <ModerasiNote status={moderasi} />}
+              {moderasi && <ModerasiNote status={moderasi} berfoto={berfoto} />}
 
               <section className="effects" aria-labelledby="ramai-judul">
                 <div className="effects__head">
@@ -470,7 +485,8 @@ const MODERASI_TEKS = {
   sembunyi: 'Ucapan ini tidak ditampilkan oleh tim multimedia.'
 };
 
-function ModerasiNote({ status }) {
+function ModerasiNote({ status, berfoto }) {
+  const teks = status === 'tampil' && !berfoto ? 'Disetujui! Ucapanmu sudah tampil di layar gereja.' : MODERASI_TEKS[status];
   return (
     <div className={`moderasi-note moderasi-note--${status}`} aria-live="polite">
       {status === 'tampil' ? (
@@ -481,7 +497,7 @@ function ModerasiNote({ status }) {
           {status === 'menunggu' ? <path d="M12 7 v5 l3 2" /> : <path d="M12 8 v4.5 M12 16 h.01" />}
         </svg>
       )}
-      <span>{MODERASI_TEKS[status]}</span>
+      <span>{teks}</span>
     </div>
   );
 }
