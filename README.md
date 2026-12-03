@@ -4,7 +4,7 @@ Ucapan Natal jemaat dari ponsel, tampil real-time di layar LED gereja.
 
 - **`/kirim`**: jemaat menulis nama (maks. 40 karakter) dan ucapan (maks. 100 karakter) dari ponsel, bisa menambahkan **selfie (opsional)**, lalu bisa mengirim efek ke layar (Confetti, Hujan bintang, Lonceng, Kembang api, Lilin) berkali-kali, dengan jeda 3 detik antar efek.
 - **`/wall`**: panggung 1920 × 1080 untuk layar LED. Ucapan tampil bergiliran sebagai tumpukan kartu; ucapan berfoto tampil sebagai polaroid di kartu. Efek tampil sebagai boneka kecil yang muncul dari bawah, miring dari samping, atau turun dari atas, beserta nama pengirimnya.
-- **`/moderasi`**: halaman tim multimedia (memakai PIN) untuk memeriksa ucapan berfoto sebelum tampil.
+- **`/moderasi`**: halaman tim multimedia (memakai PIN) untuk memeriksa ucapan berfoto sebelum tampil, serta menyalakan **mode senyap** untuk menahan semua ucapan.
 
 Desain lengkapnya ada di [`design/`](design/README.md).
 
@@ -34,6 +34,15 @@ Desain lengkapnya ada di [`design/`](design/README.md).
 3. Ucapan dikirim dengan `fotoId`. **Ucapan tanpa foto langsung tampil di wall; ucapan berfoto masuk antrean `/moderasi`.**
 4. Tim multimedia memilih **Tampilkan dengan foto**, **Tanpa foto** (ucapan tampil, foto dibuang), atau **Sembunyikan**. Keputusan bisa dibatalkan dari riwayat; ucapan yang sudah tampil akan ditarik lagi dari wall.
 5. Ponsel pengirim langsung dikabari keputusannya. Tombol efek tetap tersedia selama menunggu.
+
+### Mode senyap
+
+Di `/moderasi` ada sakelar **Mode senyap**. Saat aktif, **semua** ucapan baru (termasuk yang tanpa foto) ditahan di antrean dan baru tampil di wall setelah disetujui tim multimedia.
+
+- Ucapan tanpa foto yang ditahan cukup dipilih **Tampilkan** atau **Sembunyikan**.
+- Selama ditahan, ucapan tanpa foto belum bisa mengirim efek, supaya nama pengirim tidak muncul di layar sebelum disetujui.
+- Mematikan mode senyap tidak otomatis menampilkan ucapan yang sudah ditahan; ucapan itu tetap menunggu keputusan.
+- Status mode senyap disimpan di `pengaturan.json` (di samping file data), jadi tetap berlaku setelah server dimulai ulang.
 
 Supaya wall tidak bolak-balik meminta gambar:
 
