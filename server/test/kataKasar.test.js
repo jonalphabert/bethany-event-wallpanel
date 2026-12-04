@@ -10,7 +10,9 @@ test('mendeteksi kata kasar yang disamarkan', () => {
     'anjiiiinggg', 'ANJING', 'ànjíng', 'кοntοl', '𝐤𝐨𝐧𝐭𝐨𝐥', 'ｋｏｎｔｏｌ', 'k​ontol',
     't0l0l', '$hit', 'sh!t', 'f*ck', 'k*nt*l', 'fvck', 'a s u', 'dasar asu lu', '@su', 'taik lo',
     'b@ngs4t', 'j4nc0k', 'ngent0t', 'k.n.t.l', 'memekmu', 'dasarkontol', '🅰🅽🅹🅸🅽🅶', '🇦🇸🇺',
-    'p|_|ki', '|<ontol', 'b1tch', 'kampret!!'
+    'p|_|ki', '|<ontol', 'b1tch', 'kampret!!',
+    // Sisipan u/i gaya Jawa
+    'juaaancooook', 'jiancok', 'jiaaancuuuk', 'ju4nc0k', 'dasar juancok lu', 'buangsat', 'muatamu'
   ];
   for (const t of kasar) assert.ok(cek(t), `seharusnya terdeteksi: ${t}`);
 });
@@ -20,7 +22,8 @@ test('tidak menandai ucapan Natal yang wajar', () => {
     'Selamat Natal dan jingle bells', 'Selamat Natal dan Tahun Baru 2027', 'Tuhan Yesus memberkati',
     'Liburan ke pantai', 'masuk surga', 'asuransi', 'Pak Asun', 'Om Coki', 'cokelat panas',
     'Babi panggang enak', 'Salam dari Tasikmalaya', 'pertolongan Tuhan', 'as roda', 'pass',
-    '*Selamat Natal*', '#NatalBethany', 'Jembatan', 'Natal penuh sukacita!!!'
+    '*Selamat Natal*', '#NatalBethany', 'Jembatan', 'Natal penuh sukacita!!!',
+    'kuasa Tuhan', 'suasana Natal', 'menuai berkat', 'tuai', 'Juan', 'Diana', 'puasa', 'biaya', 'juara'
   ];
   for (const t of wajar) assert.equal(cek(t), null, `seharusnya aman: ${t}`);
 });
