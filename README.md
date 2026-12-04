@@ -32,7 +32,10 @@ Desain lengkapnya ada di [`design/`](design/README.md).
 1. Jemaat memilih foto (kamera depan atau galeri). Foto dipotong persegi dan dikompres di ponsel (720 px, WebP ±60 KB), lalu langsung diunggah di latar belakang ke `POST /api/foto` sambil jemaat menulis.
 2. Server memproses ulang foto dengan sharp: 512 px persegi, WebP, orientasi kamera diikuti, EXIF dan lokasi GPS dibuang. Nama file = SHA-256 isinya.
 3. Ucapan dikirim dengan `fotoId`. **Ucapan tanpa foto langsung tampil di wall; ucapan berfoto masuk antrean `/moderasi`.**
-4. Tim multimedia memilih **Tampilkan dengan foto**, **Tanpa foto** (ucapan tampil, foto dibuang), atau **Sembunyikan**. Keputusan bisa dibatalkan dari riwayat; ucapan yang sudah tampil akan ditarik lagi dari wall.
+4. Tim multimedia memilih **Tampilkan dengan foto**, **Tanpa foto** (ucapan tampil, foto dibuang), atau **Sembunyikan**.
+   - Bagian **Disembunyikan** memuat *semua* ucapan yang disembunyikan (manual maupun otomatis karena kata kasar), tanpa batas, dan masing-masing bisa langsung ditampilkan. Selfie masih bisa ikut ditampilkan selama 10 menit setelah disembunyikan.
+   - Bagian **Sudah ditampilkan** memuat 8 keputusan terbaru; **Lihat semua** membuka daftar lengkapnya. **Batalkan** menarik ucapan dari wall dan mengembalikannya ke antrean.
+   - Pengirim yang ucapannya akhirnya disetujui mendapat token efek baru bila tokennya sudah dicabut atau habis.
 5. Ponsel pengirim langsung dikabari keputusannya. Tombol efek tetap tersedia selama menunggu.
 
 ### Penyaring kata kasar
@@ -42,7 +45,7 @@ Nama dan isi ucapan diperiksa terpisah di server sebelum disimpan:
 - **Nama mengandung kata kasar** → nama diganti `Seseorang` (atur lewat `NAMA_PENGGANTI`). Ucapan tetap diproses seperti biasa, dan efek muncul di wall dengan nama pengganti. Nama asli hanya terlihat di `/moderasi`.
 - **Ucapan mengandung kata kasar** → ucapan **langsung diturunkan**: tidak pernah tampil di wall, dan ponsel pengirim melihat pesan bahwa ucapannya tidak ditampilkan karena mengandung kata yang kurang pantas. Pengirim **tetap bisa mengirim efek** (dengan nama yang sudah bersih), kecuali ucapan dikirim saat mode senyap aktif.
 
-- Ucapan yang diturunkan muncul di riwayat `/moderasi` dengan label **Diturunkan otomatis**, beserta isi ucapan dan kata yang terdeteksi. Bila ternyata salah tangkap, tekan **Batalkan**: ucapan masuk antrean dan tim multimedia bisa menampilkannya.
+- Ucapan yang diturunkan muncul di bagian **Disembunyikan** di `/moderasi` dengan label **Diturunkan otomatis**, beserta isi ucapan dan kata yang terdeteksi. Bila ternyata salah tangkap, tekan **Tampilkan** dan ucapan langsung muncul di wall.
 - Penyamaran yang tetap terdeteksi: huruf diulang (`anjiiing`), angka dan simbol (`k0nt0l`, `4nj1n9`, `$hit`, `@su`, `p|_|ki`), sensor bintang (`f*ck`, `k*nt*l`), dieja dengan spasi atau tanda baca (`k o n t o l`, `a.n.j.i.n.g`, `kon-tol`), huruf beraksen (`ànjíng`), huruf Kiril/Yunani yang mirip, huruf lebar penuh atau matematis (`ｋｏｎｔｏｌ`, `𝐤𝐨𝐧𝐭𝐨𝐥`), huruf emoji (`🅰🅽🅹🅸🅽🅶`), dan karakter tak terlihat (zero-width).
 - Kata pendek yang juga menjadi bagian kata wajar (misalnya `tai` di "pantai", `asu` di "masuk") hanya dicocokkan sebagai kata utuh, supaya ucapan wajar tidak ikut turun. Gabungan antarkata juga harus pas di batas kata, jadi "dan jingle" tidak dianggap kata kasar.
 - Daftar bawaan ada di `server/src/kataKasar/daftar.js`. Kata yang sering dipakai wajar di acara Natal (misalnya "babi" untuk babi panggang) sengaja tidak dimasukkan.
@@ -155,8 +158,8 @@ NODE_ENV=production MODERASI_PIN=… npm start   # Express menyajikan client/dis
 | Arah | Event | Data |
 | --- | --- | --- |
 | Ponsel → server | `ucapan:kirim` | `{ nama, ucapan, fotoId? }` → ack `{ ok, id, nomor, menunggu, token, cooldownMs }`, dengan `nama` dan `namaDisamarkan` (nama diganti karena kata kasar); bila ucapan diturunkan karena kata kasar ack berisi `otomatis: true` dan `efekDitahan` (efek ditahan karena mode senyap), atau `{ ok: false, fotoGagal: true }` bila foto tidak ditemukan, atau `{ ok: false, error }` |
-| Ponsel → server | `ucapan:pantau` | `{ id }` → ack `{ ok, status }` (dipakai setelah tersambung ulang) |
-| Server → ponsel | `ucapan:status` | `{ id, status }`, status: `menunggu`, `tampil`, `teks`, `sembunyi`, `otomatis` (diturunkan karena kata kasar) |
+| Ponsel → server | `ucapan:pantau` | `{ id, kunci }` → ack `{ ok, status }` (dipakai setelah tersambung ulang). `kunci` berasal dari ack `ucapan:kirim`, supaya hanya ponsel pengirim yang bisa memantau |
+| Server → ponsel | `ucapan:status` | `{ id, status, token?, cooldownMs? }` (`token` baru bila ucapan disetujui setelah tokennya dicabut atau habis), status: `menunggu`, `tampil`, `teks`, `sembunyi`, `otomatis` (diturunkan karena kata kasar) |
 | Ponsel → server | `efek:kirim` | `{ token, tipe }` → ack `{ ok, cooldownMs }`, atau `{ ok: false, retryInMs }` saat masih jeda, atau `{ ok: false, expired: true }` bila token habis atau ucapan disembunyikan |
 | Wall → server | `wall:gabung` | ack `{ ok, ucapan: [...] }` (ucapan yang sudah tampil) |
 | Server → wall | `ucapan:baru` | `{ id, nama, ucapan, foto, createdAt }`, `foto` berupa URL atau `null` |
@@ -165,8 +168,10 @@ NODE_ENV=production MODERASI_PIN=… npm start   # Express menyajikan client/dis
 | Moderasi → server | `moderasi:gabung` | `{ pin }` → ack `{ ok, menunggu, riwayat, jumlah }`. Dikunci 5 menit setelah 5 PIN salah |
 | Moderasi → server | `moderasi:putuskan` | `{ id, keputusan }`, keputusan: `tampil`, `teks`, `sembunyi` |
 | Moderasi → server | `moderasi:batalkan` | `{ id }` |
+| Moderasi → server | `moderasi:pulihkan` | `{ id, keputusan }`, keputusan: `tampil` atau `teks`. Menampilkan ucapan yang disembunyikan langsung ke wall |
+| Moderasi → server | `moderasi:riwayat` | ack `{ ok, riwayat }`: semua ucapan yang sudah disetujui tim multimedia |
 | Moderasi → server | `moderasi:keluar` | mencabut akses moderator dari koneksi ini |
-| Server → moderasi | `moderasi:status` | `{ menunggu, riwayat, jumlah }` setiap ada perubahan. Item memuat `otomatis`, `kataKasar: { kolom, kata }` (kata kasar di ucapan), dan `namaDisamarkan: { asli, kata }` (nama yang diganti) |
+| Server → moderasi | `moderasi:status` | `{ silent, menunggu, riwayat, jumlahRiwayat, disembunyikan, jumlah }` setiap ada perubahan. `riwayat` = 8 ucapan terbaru yang disetujui, `disembunyikan` = semua ucapan yang disembunyikan. Item memuat `otomatis`, `kataKasar: { kolom, kata }` (kata kasar di ucapan), dan `namaDisamarkan: { asli, kata }` (nama yang diganti) |
 
 REST:
 
