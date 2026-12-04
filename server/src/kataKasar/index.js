@@ -80,6 +80,12 @@ function petakan(teks) {
   return hasil;
 }
 
+// Huruf mati + u/i + huruf hidup → buang u/i (juancok → jancok). "l" sudah menjadi "i" di kerangka,
+// jadi hanya "u" dan "i" asli yang dibuang bila diapit huruf mati dan huruf hidup.
+function buangSisipan(s) {
+  return rapatkan(s.replace(/([b-df-hj-km-np-tv-z])[ui](?=[aeo])/g, '$1'));
+}
+
 function rapatkan(s) {
   return s.replace(/l/g, 'i').replace(/(.)\1+/g, '$1');
 }
@@ -153,16 +159,16 @@ export function buatPendeteksi({ tambahan = [], pengecualian = [] } = {}) {
     return null;
   }
 
-  /** Mengembalikan kata dari daftar yang terdeteksi, atau null. */
-  function cek(teks) {
-    const pot = potongan(teks);
+  // Pencocokan pada satu deret potongan. `minPanjang`: panjang kerangka minimal kata yang boleh dilaporkan.
+  function cari(pot, minPanjang = 0) {
+    const cukup = (kata) => kata && kerangka(kata).length >= minPanjang;
     for (let i = 0; i < pot.length; i++) {
       // Satu potongan
       const p = pot[i];
       if (!aman.has(p)) {
-        for (const [k, asli] of bagian) if (p.includes(k)) return asli;
+        for (const [k, asli] of bagian) if (k.length >= minPanjang && p.includes(k)) return asli;
         const hit = cocokImbuhan(p, utuh);
-        if (hit) return hit;
+        if (cukup(hit)) return hit;
       }
       // Gabungan potongan bersebelahan, pas di batas potongan
       let gabung = p;
@@ -174,13 +180,26 @@ export function buatPendeteksi({ tambahan = [], pengecualian = [] } = {}) {
         if (s.length > panjangMaks) break;
         if (aman.has(s)) continue;
         const hitBagian = cocokImbuhan(s, bagian);
-        if (hitBagian) return hitBagian;
+        if (cukup(hitBagian)) return hitBagian;
         const hitUtuh = cocokImbuhan(s, utuh);
         // Kata pendek (asu, tai, cok) hanya dari huruf yang dieja satu per satu: "a s u", bukan "a su"
-        if (hitUtuh && (kerangka(hitUtuh).length > 3 || semuaSatuHuruf)) return hitUtuh;
+        if (cukup(hitUtuh) && (kerangka(hitUtuh).length > 3 || semuaSatuHuruf)) return hitUtuh;
       }
     }
     return null;
+  }
+
+  /** Mengembalikan kata dari daftar yang terdeteksi, atau null. */
+  function cek(teks) {
+    const pot = potongan(teks);
+    const hit = cari(pot);
+    if (hit) return hit;
+    // Penekanan gaya Jawa menyisipkan "u"/"i" setelah huruf mati: juancok, jiancuk → jancok, jancuk.
+    // Dicoba sekali lagi tanpa sisipan itu, hanya untuk kata yang panjangnya lebih dari 3 huruf
+    // (supaya "tuai" tidak dianggap "tai").
+    const tanpaSisipan = pot.map(buangSisipan);
+    if (tanpaSisipan.every((p, i) => p === pot[i])) return null;
+    return cari(tanpaSisipan, 4);
   }
 
   return { cek, jumlah: bagian.size + utuh.size };
