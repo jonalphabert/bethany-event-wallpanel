@@ -6,7 +6,7 @@ import path from 'node:path';
  * Status ucapan:
  * - tampil: ada di koleksi wall
  * - menunggu: membawa selfie, atau ditahan karena mode senyap aktif, menunggu keputusan tim multimedia
- * - disembunyikan: ditolak tim multimedia
+ * - disembunyikan: ditolak tim multimedia, atau diturunkan otomatis karena mengandung kata kasar
  *
  * Keputusan moderasi: 'tampil' (dengan foto), 'teks' (tampil tanpa foto), 'sembunyi'.
  */
@@ -59,12 +59,19 @@ export class UcapanStore {
     return this.items.filter((it) => it.status === 'menunggu');
   }
 
-  /** Keputusan moderasi terbaru, yang terbaru lebih dulu. */
-  recentDecisions(limit) {
+  /** Ucapan yang sudah disetujui tim multimedia, yang terbaru lebih dulu. Tanpa `limit`: semuanya. */
+  approved(limit) {
+    const list = this.items
+      .filter((it) => it.status === 'tampil' && it.keputusan && it.diputuskanPada)
+      .sort((a, b) => b.diputuskanPada.localeCompare(a.diputuskanPada));
+    return limit ? list.slice(0, limit) : list;
+  }
+
+  /** Semua ucapan yang disembunyikan (manual atau otomatis), yang terbaru lebih dulu. */
+  hidden() {
     return this.items
-      .filter((it) => it.keputusan && it.diputuskanPada)
-      .sort((a, b) => b.diputuskanPada.localeCompare(a.diputuskanPada))
-      .slice(0, limit);
+      .filter((it) => it.status === 'disembunyikan')
+      .sort((a, b) => (b.diputuskanPada || b.createdAt).localeCompare(a.diputuskanPada || a.createdAt));
   }
 
   counts() {
@@ -73,14 +80,47 @@ export class UcapanStore {
     return c;
   }
 
-  add({ nama, ucapan, foto = null }) {
+  /**
+   * Menambah ucapan.
+   * - `kataKasar` ({ kolom, kata }): kata kasar di isi ucapan. Ucapan langsung disembunyikan dan
+   *   tercatat di riwayat moderasi supaya bisa dibatalkan.
+   * - `namaDisamarkan` ({ asli, kata }): nama asli yang diganti karena mengandung kata kasar,
+   *   hanya untuk dilihat tim multimedia.
+   */
+  add({ nama, ucapan, foto = null, kataKasar = null, namaDisamarkan = null }) {
+    if (kataKasar) {
+      const now = new Date().toISOString();
+      const item = {
+        id: randomUUID(),
+        kunci: randomUUID(),
+        nama,
+        ucapan,
+        foto,
+        status: 'disembunyikan',
+        createdAt: now,
+        keputusan: 'sembunyi',
+        diputuskanPada: now,
+        fotoDibuang: true,
+        otomatis: true,
+        kataKasar,
+        namaDisamarkan,
+        // Efek tetap boleh, kecuali mode senyap aktif (nama belum boleh muncul sebelum disetujui)
+        ditahan: this.silent
+      };
+      this.items.push(item);
+      this.scheduleSave();
+      return item;
+    }
     const item = {
       id: randomUUID(),
+      // Rahasia pengirim: hanya ponsel pengirim yang boleh memantau ucapan ini dan menerima token efek baru
+      kunci: randomUUID(),
       nama,
       ucapan,
       foto,
       status: foto || this.silent ? 'menunggu' : 'tampil',
-      createdAt: new Date().toISOString()
+      createdAt: new Date().toISOString(),
+      namaDisamarkan
     };
     // Ditandai supaya nama pengirim tidak muncul di wall (lewat efek) sebelum disetujui
     if (!foto && this.silent) item.ditahan = true;
@@ -98,6 +138,25 @@ export class UcapanStore {
     item.status = keputusan === 'sembunyi' ? 'disembunyikan' : 'tampil';
     item.fotoDibuang = keputusan !== 'tampil';
     item.ditahan = false;
+    item.otomatis = false;
+    this.scheduleSave();
+    return item;
+  }
+
+  /**
+   * Menampilkan ucapan yang disembunyikan (manual atau otomatis) langsung ke wall.
+   * keputusan: 'tampil' (dengan foto bila masih ada) atau 'teks'.
+   */
+  restore(id, keputusan, fotoMasihAda) {
+    const item = this.get(id);
+    if (!item || item.status !== 'disembunyikan' || !['tampil', 'teks'].includes(keputusan)) return null;
+    if (item.foto && !fotoMasihAda(item.foto)) item.foto = null;
+    item.status = 'tampil';
+    item.keputusan = keputusan;
+    item.diputuskanPada = new Date().toISOString();
+    item.fotoDibuang = keputusan !== 'tampil';
+    item.otomatis = false;
+    item.ditahan = false;
     this.scheduleSave();
     return item;
   }
@@ -111,9 +170,11 @@ export class UcapanStore {
     item.keputusan = null;
     item.diputuskanPada = null;
     item.fotoDibuang = false;
+    // Keputusan otomatis dibatalkan: tim multimedia yang memutuskan (kataKasar tetap disimpan sebagai catatan)
+    item.otomatis = false;
     if (item.foto && !fotoMasihAda(item.foto)) item.foto = null;
-    // Ucapan tanpa foto yang kembali ke antrean juga ditahan dari efek
-    if (!item.foto) item.ditahan = true;
+    // Efek hanya ditahan bila mode senyap sedang aktif (nama belum boleh muncul sebelum disetujui)
+    item.ditahan = !item.foto && this.silent;
     this.scheduleSave();
     return { item, sebelumnya };
   }
@@ -221,6 +282,15 @@ export class EffectTokens {
     if (wait > 0) return { retryInMs: wait };
     entry.lastUsedAt = now;
     return { nama: entry.nama, itemId: entry.itemId };
+  }
+
+  /** Apakah ucapan ini masih punya token efek yang berlaku. */
+  hasItem(itemId) {
+    const now = Date.now();
+    for (const entry of this.tokens.values()) {
+      if (entry.itemId === itemId && entry.expiresAt >= now) return true;
+    }
+    return false;
   }
 
   /** Mencabut token milik ucapan yang disembunyikan tim multimedia. */

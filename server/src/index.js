@@ -6,6 +6,7 @@ import express from 'express';
 import { Server } from 'socket.io';
 import { config } from './config.js';
 import { FotoStore } from './foto.js';
+import { pendeteksiDariConfig } from './kataKasar/index.js';
 import { RateLimiter } from './ratelimit.js';
 import { publicItem, setupRealtime } from './realtime.js';
 import { EffectTokens, UcapanStore } from './store.js';
@@ -20,6 +21,7 @@ await store.load();
 const tokens = new EffectTokens(config.effectTokenTtlMs, config.effectCooldownMs);
 const fotos = new FotoStore(config.fotoDir, config.fotoUploadTtlMs);
 await fotos.init();
+const kataKasar = pendeteksiDariConfig(config);
 const fotoLimiter = new RateLimiter(config.fotoRate.max, config.fotoRate.windowMs);
 
 const app = express();
@@ -104,7 +106,7 @@ const server = http.createServer(app);
 const io = new Server(server, {
   cors: config.isProduction ? undefined : { origin: config.corsOrigin }
 });
-setupRealtime(io, { store, tokens, fotos, config });
+setupRealtime(io, { store, tokens, fotos, config, kataKasar });
 
 server.listen(config.port, () => {
   console.log(`[server] Salam Natal berjalan di http://localhost:${config.port} (${config.isProduction ? 'production' : 'development'})`);

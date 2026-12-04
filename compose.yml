@@ -19,6 +19,12 @@ services:
       MODERASI_PIN: ${MODERASI_PIN:-}
       # Isi 1 bila berada di balik reverse proxy (Caddy/Nginx)
       TRUST_PROXY: ${TRUST_PROXY:-}
+      # Daftar kata kasar tambahan (opsional), misalnya /app/data/kata-kasar.txt di dalam volume data
+      BADWORDS_FILE: ${BADWORDS_FILE:-}
+      # Kata yang tidak boleh dianggap kasar, dipisah koma
+      BADWORDS_ALLOW: ${BADWORDS_ALLOW:-}
+      # Nama pengganti bila nama pengirim mengandung kata kasar
+      NAMA_PENGGANTI: ${NAMA_PENGGANTI:-Seseorang}
     ports:
       - "${PORT:-3000}:3000"
     volumes:

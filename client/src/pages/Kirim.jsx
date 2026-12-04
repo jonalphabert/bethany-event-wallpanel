@@ -44,10 +44,16 @@ export default function Kirim() {
 
   // Setelah terkirim: id ucapan dan kabar moderasi (null bila tanpa foto)
   const [itemId, setItemId] = useState(null);
+  // Rahasia pengirim untuk memantau kabar moderasi ucapan ini
+  const kunciRef = useRef(null);
   // menunggu | tampil | teks | sembunyi
   const [moderasi, setModerasi] = useState(null);
   // Apakah ucapan terakhir dikirim bersama foto
   const [berfoto, setBerfoto] = useState(false);
+  // Nama pengganti bila nama asli mengandung kata kasar
+  const [namaPengganti, setNamaPengganti] = useState(null);
+  // Ucapan yang diturunkan otomatis saat mode senyap: efek ikut ditahan
+  const [efekDitahan, setEfekDitahan] = useState(false);
 
   useEffect(() => {
     getSocket();
@@ -63,11 +69,20 @@ export default function Kirim() {
     if (!itemId) return undefined;
     const socket = getSocket();
     const onStatus = (d) => {
-      if (d?.id === itemId) setModerasi(d.status);
+      if (d?.id !== itemId) return;
+      setModerasi(d.status);
+      // Ucapan akhirnya disetujui: token efek baru menggantikan yang sudah dicabut atau habis
+      if (d.token) {
+        setToken(d.token);
+        setEffectStatus(null);
+        setEffectError('');
+        setCooldownEnd(0);
+        setEfekDitahan(false);
+      }
     };
     // Setelah tersambung ulang, minta kabar terbaru
     const onConnect = async () => {
-      const res = await emitWithAck('ucapan:pantau', { id: itemId });
+      const res = await emitWithAck('ucapan:pantau', { id: itemId, kunci: kunciRef.current });
       if (res.ok) setModerasi(res.status);
     };
     socket.on('ucapan:status', onStatus);
@@ -202,8 +217,11 @@ export default function Kirim() {
       setEffect(null);
       setEffectStatus(null);
       setEffectError('');
+      kunciRef.current = res.kunci || null;
       setItemId(res.id);
-      setModerasi(res.menunggu ? 'menunggu' : null);
+      setModerasi(res.otomatis ? 'otomatis' : res.menunggu ? 'menunggu' : null);
+      setNamaPengganti(res.namaDisamarkan ? res.nama : null);
+      setEfekDitahan(!!res.efekDitahan);
       setBerfoto(!!fotoId);
       setStatus('terkirim');
     } else if (res.fotoGagal) {
@@ -252,18 +270,23 @@ export default function Kirim() {
     setEffectError('');
     setCooldownEnd(0);
     setItemId(null);
+    kunciRef.current = null;
     setModerasi(null);
     setBerfoto(false);
+    setNamaPengganti(null);
+    setEfekDitahan(false);
     hapusFoto();
   }
 
   const disembunyikan = moderasi === 'sembunyi';
   // Ucapan tanpa foto yang ditahan mode senyap belum boleh mengirim efek
-  const ditahan = moderasi === 'menunggu' && !berfoto;
+  const ditahan = (moderasi === 'menunggu' && !berfoto) || (moderasi === 'otomatis' && efekDitahan);
   const effectLocked = effectStatus !== null || disembunyikan || ditahan;
   const sisaDetik = Math.max(1, Math.ceil((cooldownEnd - now) / 1000));
   const doneText = EFEK.find((f) => f.id === effect)?.done;
-  let effectHint = 'Pilih efek. Efek muncul di layar bersama namamu.';
+  let effectHint = moderasi === 'otomatis'
+    ? 'Ucapanmu tidak tampil, tetapi kamu tetap bisa meramaikan layar dengan efek.'
+    : 'Pilih efek. Efek muncul di layar bersama namamu.';
   if (disembunyikan) effectHint = 'Efek tidak tersedia untuk ucapan ini.';
   else if (ditahan) effectHint = 'Efek bisa dikirim setelah ucapanmu disetujui.';
   else if (effectStatus === 'mengirim') effectHint = 'Mengirim efek…';
@@ -431,17 +454,32 @@ export default function Kirim() {
             <div className="done" role="status">
               <Envelope foto={moderasi && berfoto ? foto.preview : null} />
               <div className="done__text">
-                <h1 className="title title--done">Ucapanmu sudah masuk antrean. Selamat Natal!</h1>
-                <p className="muted">
-                  {!moderasi
-                    ? 'Nantikan namamu tampil di layar gereja.'
-                    : berfoto
-                      ? 'Ucapan dan fotomu tampil di layar setelah disetujui.'
-                      : 'Ucapanmu tampil di layar setelah disetujui.'}
-                </p>
+                {moderasi === 'otomatis' ? (
+                  <h1 className="title title--done">Ucapanmu belum bisa ditampilkan.</h1>
+                ) : (
+                  <>
+                    <h1 className="title title--done">Ucapanmu sudah masuk antrean. Selamat Natal!</h1>
+                    <p className="muted">
+                      {!moderasi
+                        ? 'Nantikan namamu tampil di layar gereja.'
+                        : berfoto
+                          ? 'Ucapan dan fotomu tampil di layar setelah disetujui.'
+                          : 'Ucapanmu tampil di layar setelah disetujui.'}
+                    </p>
+                  </>
+                )}
               </div>
 
               {moderasi && <ModerasiNote status={moderasi} berfoto={berfoto} />}
+              {namaPengganti && (
+                <div className="moderasi-note moderasi-note--teks" aria-live="polite">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 8 v4.5 M12 16 h.01" />
+                  </svg>
+                  <span>Namamu ditampilkan sebagai “{namaPengganti}” karena mengandung kata yang kurang pantas.</span>
+                </div>
+              )}
 
               <section className="effects" aria-labelledby="ramai-judul">
                 <div className="effects__head">
@@ -482,7 +520,8 @@ const MODERASI_TEKS = {
   menunggu: 'Sedang diperiksa tim multimedia. Biasanya kurang dari satu menit.',
   tampil: 'Disetujui! Ucapan dan fotomu sudah tampil di layar gereja.',
   teks: 'Ucapanmu tampil di layar tanpa foto.',
-  sembunyi: 'Ucapan ini tidak ditampilkan oleh tim multimedia.'
+  sembunyi: 'Ucapan ini tidak ditampilkan oleh tim multimedia.',
+  otomatis: 'Ucapan ini tidak ditampilkan karena mengandung kata yang kurang pantas. Yuk tulis ucapan lain yang membangun.'
 };
 
 function ModerasiNote({ status, berfoto }) {
