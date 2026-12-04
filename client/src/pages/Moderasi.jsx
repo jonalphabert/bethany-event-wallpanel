@@ -66,6 +66,9 @@ export default function Moderasi() {
   const [aksiError, setAksiError] = useState('');
   const [now, setNow] = useState(() => Date.now());
   const [silentBusy, setSilentBusy] = useState(false);
+  // Daftar lengkap ucapan yang sudah ditampilkan, dimuat saat "Lihat semua" dibuka
+  const [lihatSemua, setLihatSemua] = useState(false);
+  const [semuaRiwayat, setSemuaRiwayat] = useState(null);
   const pinRef = useRef(null);
 
   async function gabung(p, otomatis = false) {
@@ -75,7 +78,14 @@ export default function Moderasi() {
     if (res.ok) {
       pinRef.current = p;
       simpanPin(p);
-      setData({ silent: res.silent, menunggu: res.menunggu, riwayat: res.riwayat, jumlah: res.jumlah });
+      setData({
+        silent: res.silent,
+        menunggu: res.menunggu,
+        riwayat: res.riwayat,
+        jumlahRiwayat: res.jumlahRiwayat,
+        disembunyikan: res.disembunyikan,
+        jumlah: res.jumlah
+      });
       setAuth('masuk');
       setPin('');
       return;
@@ -121,6 +131,21 @@ export default function Moderasi() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Muat ulang daftar lengkap setiap ada perubahan selama "Lihat semua" terbuka
+  useEffect(() => {
+    if (!lihatSemua || auth !== 'masuk') {
+      setSemuaRiwayat(null);
+      return undefined;
+    }
+    let aktif = true;
+    emitWithAck('moderasi:riwayat').then((res) => {
+      if (aktif && res.ok) setSemuaRiwayat(res.riwayat);
+    });
+    return () => {
+      aktif = false;
+    };
+  }, [lihatSemua, auth, data]);
 
   function masuk(e) {
     e.preventDefault();
@@ -195,7 +220,8 @@ export default function Moderasi() {
     );
   }
 
-  const { silent = false, menunggu = [], riwayat = [], jumlah = {} } = data || {};
+  const { silent = false, menunggu = [], riwayat = [], jumlahRiwayat = 0, disembunyikan = [], jumlah = {} } = data || {};
+  const daftarRiwayat = lihatSemua && semuaRiwayat ? semuaRiwayat : riwayat;
 
   return (
     <div className="mod">
@@ -343,15 +369,75 @@ export default function Moderasi() {
           </div>
         )}
 
-        {riwayat.length > 0 && (
-          <section className="mod-history" aria-labelledby="riwayat">
-            <h2 id="riwayat" className="mod-history__title">Baru saja diputuskan</h2>
+        {disembunyikan.length > 0 && (
+          <section className="mod-history" aria-labelledby="disembunyikan">
+            <h2 id="disembunyikan" className="mod-history__title">Disembunyikan ({disembunyikan.length})</h2>
+            <p className="mod-muted mod-history__desc">
+              Semua ucapan yang disembunyikan, termasuk yang diturunkan otomatis karena kata kasar. Bila ternyata pantas, tampilkan langsung dari sini.
+            </p>
             <ul>
-              {riwayat.map((r) => (
+              {disembunyikan.map((r) => (
                 <li key={r.id}>
                   <b>{r.nama}</b>
-                  <span className={`mod-badge mod-badge--${r.otomatis ? 'otomatis' : r.keputusan}`}>
-                    {r.otomatis ? HASIL.otomatis : r.keputusan === 'tampil' && !r.foto ? HASIL.tampilTeks : HASIL[r.keputusan]}
+                  <span className={`mod-badge mod-badge--${r.otomatis ? 'otomatis' : 'sembunyi'}`}>
+                    {r.otomatis ? HASIL.otomatis : HASIL.sembunyi}
+                  </span>
+                  <span className="mod-card__time">{waktuLalu(r.diputuskanPada || r.createdAt, now)}</span>
+                  <span className="mod-history__aksi">
+                    {r.foto ? (
+                      <>
+                        <button
+                          type="button"
+                          className="text-btn"
+                          disabled={!!busy[r.id]}
+                          aria-label={`Tampilkan ucapan ${r.nama} dengan foto`}
+                          onClick={() => aksi('moderasi:pulihkan', r.id, { keputusan: 'tampil' })}
+                        >
+                          Tampilkan dengan foto
+                        </button>
+                        <button
+                          type="button"
+                          className="text-btn"
+                          disabled={!!busy[r.id]}
+                          aria-label={`Tampilkan ucapan ${r.nama} tanpa foto`}
+                          onClick={() => aksi('moderasi:pulihkan', r.id, { keputusan: 'teks' })}
+                        >
+                          Tanpa foto
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        className="text-btn"
+                        disabled={!!busy[r.id]}
+                        aria-label={`Tampilkan ucapan ${r.nama}`}
+                        onClick={() => aksi('moderasi:pulihkan', r.id, { keputusan: 'tampil' })}
+                      >
+                        Tampilkan
+                      </button>
+                    )}
+                  </span>
+                  <div className="mod-history__detail">
+                    {r.foto && <img className="mod-history__foto" src={r.foto} alt={`Selfie dari ${r.nama}`} loading="lazy" />}
+                    <span className="mod-history__ucapan">“{r.ucapan}”</span>
+                    {r.namaDisamarkan && <CatatanNama info={r.namaDisamarkan} />}
+                    {r.kataKasar && <CatatanKataKasar info={r.kataKasar} />}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {riwayat.length > 0 && (
+          <section className="mod-history" aria-labelledby="riwayat">
+            <h2 id="riwayat" className="mod-history__title">Sudah ditampilkan</h2>
+            <ul>
+              {daftarRiwayat.map((r) => (
+                <li key={r.id}>
+                  <b>{r.nama}</b>
+                  <span className={`mod-badge mod-badge--${r.keputusan}`}>
+                    {r.keputusan === 'tampil' && !r.foto ? HASIL.tampilTeks : HASIL[r.keputusan]}
                   </span>
                   <span className="mod-card__time">{waktuLalu(r.diputuskanPada, now)}</span>
                   <button
@@ -363,16 +449,19 @@ export default function Moderasi() {
                   >
                     Batalkan
                   </button>
-                  {r.otomatis && (
+                  {r.namaDisamarkan && (
                     <div className="mod-history__detail">
-                      <span className="mod-history__ucapan">“{r.ucapan}”</span>
-                      {r.namaDisamarkan && <CatatanNama info={r.namaDisamarkan} />}
-                      {r.kataKasar && <CatatanKataKasar info={r.kataKasar} />}
+                      <CatatanNama info={r.namaDisamarkan} />
                     </div>
                   )}
                 </li>
               ))}
             </ul>
+            {jumlahRiwayat > riwayat.length && (
+              <button type="button" className="text-btn mod-history__more" onClick={() => setLihatSemua((v) => !v)}>
+                {lihatSemua ? 'Tampilkan yang terbaru saja' : `Lihat semua (${jumlahRiwayat})`}
+              </button>
+            )}
           </section>
         )}
       </main>

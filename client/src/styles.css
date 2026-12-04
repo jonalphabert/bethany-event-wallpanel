@@ -861,6 +861,29 @@ textarea {
   color: #FFF6EC;
 }
 
+.mod-history__desc {
+  margin: 0 0 10px;
+  font-size: 14px;
+}
+
+.mod-history__aksi {
+  margin-left: auto;
+  display: flex;
+  gap: 14px;
+}
+
+.mod-history__foto {
+  width: 56px;
+  height: 56px;
+  border-radius: 6px;
+  object-fit: cover;
+  margin: 4px 0;
+}
+
+.mod-history__more {
+  margin-top: 8px;
+}
+
 .mod-history__detail {
   flex-basis: 100%;
   display: flex;

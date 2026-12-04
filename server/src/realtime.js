@@ -51,13 +51,24 @@ export function setupRealtime(io, { store, tokens, fotos, config, kataKasar }) {
   const snapshot = () => ({
     silent: store.silent,
     menunggu: store.pending().map((it) => moderasiItem(it, fotos)),
-    riwayat: store.recentDecisions(8).map((it) => moderasiItem(it, fotos)),
+    // Ucapan yang sudah disetujui: 8 terbaru (semuanya lewat moderasi:riwayat)
+    riwayat: store.approved(8).map((it) => moderasiItem(it, fotos)),
+    jumlahRiwayat: store.approved().length,
+    // Semua ucapan yang disembunyikan, supaya tidak ada yang tergeser dan terlewat
+    disembunyikan: store.hidden().map((it) => moderasiItem(it, fotos)),
     jumlah: store.counts()
   });
   const kabariModerasi = () => io.to(MODERASI_ROOM).emit('moderasi:status', snapshot());
   const kabariPengirim = (it) => {
     const sid = pengirim.get(it.id);
-    if (sid) io.to(sid).emit('ucapan:status', { id: it.id, status: statusPengirim(it) });
+    if (!sid) return;
+    const kabar = { id: it.id, status: statusPengirim(it) };
+    // Ucapan yang akhirnya disetujui mendapat token efek baru bila tokennya sudah dicabut atau habis
+    if (it.status === 'tampil' && !tokens.hasItem(it.id)) {
+      kabar.token = tokens.issue(it.nama, it.id);
+      kabar.cooldownMs = config.effectCooldownMs;
+    }
+    io.to(sid).emit('ucapan:status', kabar);
   };
 
   io.on('connection', (socket) => {
@@ -123,6 +134,7 @@ export function setupRealtime(io, { store, tokens, fotos, config, kataKasar }) {
           nomor: store.items.length,
           menunggu: false,
           otomatis: true,
+          kunci: item.kunci,
           efekDitahan: item.ditahan === true,
           ...infoNama,
           token,
@@ -143,6 +155,7 @@ export function setupRealtime(io, { store, tokens, fotos, config, kataKasar }) {
         id: item.id,
         nomor: store.items.length,
         menunggu: item.status === 'menunggu',
+        kunci: item.kunci,
         ...infoNama,
         token,
         cooldownMs: config.effectCooldownMs
@@ -152,11 +165,11 @@ export function setupRealtime(io, { store, tokens, fotos, config, kataKasar }) {
     // Ponsel yang tersambung ulang meminta kabar moderasi ucapannya lagi
     socket.on('ucapan:pantau', (payload, ack) => {
       const item = store.get(payload?.id);
-      if (!item) {
+      if (!item || !item.kunci || payload?.kunci !== item.kunci) {
         if (typeof ack === 'function') ack({ ok: false });
         return;
       }
-      if (item.status === 'menunggu' || item.otomatis) pengirim.set(item.id, socket.id);
+      if (item.status !== 'tampil') pengirim.set(item.id, socket.id);
       if (typeof ack === 'function') ack({ ok: true, status: statusPengirim(item) });
     });
 
@@ -249,6 +262,35 @@ export function setupRealtime(io, { store, tokens, fotos, config, kataKasar }) {
       console.log(`[moderasi] Mode senyap ${store.silent ? 'dinyalakan' : 'dimatikan'}`);
       kabariModerasi();
       ack({ ok: true, silent: store.silent });
+    });
+
+    // Daftar lengkap ucapan yang sudah disetujui
+    socket.on('moderasi:riwayat', (...args) => {
+      const ack = args[args.length - 1];
+      if (typeof ack !== 'function') return;
+      if (!socket.data.moderator) {
+        ack({ ok: false, error: 'Masuk dengan PIN terlebih dahulu.' });
+        return;
+      }
+      ack({ ok: true, riwayat: store.approved().map((it) => moderasiItem(it, fotos)) });
+    });
+
+    // Menampilkan ucapan yang disembunyikan (manual atau otomatis) langsung ke wall
+    socket.on('moderasi:pulihkan', (payload, ack) => {
+      if (typeof ack !== 'function') return;
+      if (!socket.data.moderator) {
+        ack({ ok: false, error: 'Masuk dengan PIN terlebih dahulu.' });
+        return;
+      }
+      const item = store.restore(payload?.id, payload?.keputusan, (id) => fotos.exists(id));
+      if (!item) {
+        ack({ ok: false, error: 'Ucapan ini sudah tidak disembunyikan.' });
+        return;
+      }
+      io.to(WALL_ROOM).emit('ucapan:baru', publicItem(item, fotos));
+      kabariPengirim(item);
+      kabariModerasi();
+      ack({ ok: true });
     });
 
     socket.on('moderasi:batalkan', (payload, ack) => {

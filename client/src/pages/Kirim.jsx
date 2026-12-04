@@ -44,6 +44,8 @@ export default function Kirim() {
 
   // Setelah terkirim: id ucapan dan kabar moderasi (null bila tanpa foto)
   const [itemId, setItemId] = useState(null);
+  // Rahasia pengirim untuk memantau kabar moderasi ucapan ini
+  const kunciRef = useRef(null);
   // menunggu | tampil | teks | sembunyi
   const [moderasi, setModerasi] = useState(null);
   // Apakah ucapan terakhir dikirim bersama foto
@@ -67,11 +69,20 @@ export default function Kirim() {
     if (!itemId) return undefined;
     const socket = getSocket();
     const onStatus = (d) => {
-      if (d?.id === itemId) setModerasi(d.status);
+      if (d?.id !== itemId) return;
+      setModerasi(d.status);
+      // Ucapan akhirnya disetujui: token efek baru menggantikan yang sudah dicabut atau habis
+      if (d.token) {
+        setToken(d.token);
+        setEffectStatus(null);
+        setEffectError('');
+        setCooldownEnd(0);
+        setEfekDitahan(false);
+      }
     };
     // Setelah tersambung ulang, minta kabar terbaru
     const onConnect = async () => {
-      const res = await emitWithAck('ucapan:pantau', { id: itemId });
+      const res = await emitWithAck('ucapan:pantau', { id: itemId, kunci: kunciRef.current });
       if (res.ok) setModerasi(res.status);
     };
     socket.on('ucapan:status', onStatus);
@@ -206,6 +217,7 @@ export default function Kirim() {
       setEffect(null);
       setEffectStatus(null);
       setEffectError('');
+      kunciRef.current = res.kunci || null;
       setItemId(res.id);
       setModerasi(res.otomatis ? 'otomatis' : res.menunggu ? 'menunggu' : null);
       setNamaPengganti(res.namaDisamarkan ? res.nama : null);
@@ -258,6 +270,7 @@ export default function Kirim() {
     setEffectError('');
     setCooldownEnd(0);
     setItemId(null);
+    kunciRef.current = null;
     setModerasi(null);
     setBerfoto(false);
     setNamaPengganti(null);
