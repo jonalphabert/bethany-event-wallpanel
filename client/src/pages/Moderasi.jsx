@@ -15,6 +15,14 @@ const HASIL = {
 
 const KOLOM = { nama: 'nama', ucapan: 'ucapan' };
 
+function CatatanNama({ info }) {
+  return (
+    <p className="mod-kasar">
+      Nama asli diganti: <b>{info.asli}</b> (kata: {info.kata})
+    </p>
+  );
+}
+
 function CatatanKataKasar({ info }) {
   return (
     <p className="mod-kasar">
@@ -267,6 +275,7 @@ export default function Moderasi() {
                     <span className="mod-card__time">{waktuLalu(m.createdAt, now)}</span>
                   </div>
                   <p className="mod-card__text">{m.ucapan}</p>
+                  {m.namaDisamarkan && <CatatanNama info={m.namaDisamarkan} />}
                   {m.kataKasar && <CatatanKataKasar info={m.kataKasar} />}
                   {m.foto ? (
                   <div className="mod-actions">
@@ -357,6 +366,7 @@ export default function Moderasi() {
                   {r.otomatis && (
                     <div className="mod-history__detail">
                       <span className="mod-history__ucapan">“{r.ucapan}”</span>
+                      {r.namaDisamarkan && <CatatanNama info={r.namaDisamarkan} />}
                       {r.kataKasar && <CatatanKataKasar info={r.kataKasar} />}
                     </div>
                   )}

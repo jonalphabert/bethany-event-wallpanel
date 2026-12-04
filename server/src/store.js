@@ -74,10 +74,13 @@ export class UcapanStore {
   }
 
   /**
-   * Menambah ucapan. `kataKasar` ({ kolom, kata }) diisi bila pendeteksi menemukan kata kasar:
-   * ucapan langsung disembunyikan dan tercatat di riwayat moderasi supaya bisa dibatalkan.
+   * Menambah ucapan.
+   * - `kataKasar` ({ kolom, kata }): kata kasar di isi ucapan. Ucapan langsung disembunyikan dan
+   *   tercatat di riwayat moderasi supaya bisa dibatalkan.
+   * - `namaDisamarkan` ({ asli, kata }): nama asli yang diganti karena mengandung kata kasar,
+   *   hanya untuk dilihat tim multimedia.
    */
-  add({ nama, ucapan, foto = null, kataKasar = null }) {
+  add({ nama, ucapan, foto = null, kataKasar = null, namaDisamarkan = null }) {
     if (kataKasar) {
       const now = new Date().toISOString();
       const item = {
@@ -91,7 +94,10 @@ export class UcapanStore {
         diputuskanPada: now,
         fotoDibuang: true,
         otomatis: true,
-        kataKasar
+        kataKasar,
+        namaDisamarkan,
+        // Efek tetap boleh, kecuali mode senyap aktif (nama belum boleh muncul sebelum disetujui)
+        ditahan: this.silent
       };
       this.items.push(item);
       this.scheduleSave();
@@ -103,7 +109,8 @@ export class UcapanStore {
       ucapan,
       foto,
       status: foto || this.silent ? 'menunggu' : 'tampil',
-      createdAt: new Date().toISOString()
+      createdAt: new Date().toISOString(),
+      namaDisamarkan
     };
     // Ditandai supaya nama pengirim tidak muncul di wall (lewat efek) sebelum disetujui
     if (!foto && this.silent) item.ditahan = true;

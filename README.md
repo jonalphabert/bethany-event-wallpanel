@@ -37,7 +37,10 @@ Desain lengkapnya ada di [`design/`](design/README.md).
 
 ### Penyaring kata kasar
 
-Setiap ucapan (nama dan isi) diperiksa di server sebelum disimpan. Bila mengandung kata kasar, ucapan **langsung diturunkan**: tidak pernah tampil di wall, tidak mendapat token efek, dan ponsel pengirim melihat pesan bahwa ucapannya tidak ditampilkan karena mengandung kata yang kurang pantas.
+Nama dan isi ucapan diperiksa terpisah di server sebelum disimpan:
+
+- **Nama mengandung kata kasar** → nama diganti `Seseorang` (atur lewat `NAMA_PENGGANTI`). Ucapan tetap diproses seperti biasa, dan efek muncul di wall dengan nama pengganti. Nama asli hanya terlihat di `/moderasi`.
+- **Ucapan mengandung kata kasar** → ucapan **langsung diturunkan**: tidak pernah tampil di wall, dan ponsel pengirim melihat pesan bahwa ucapannya tidak ditampilkan karena mengandung kata yang kurang pantas. Pengirim **tetap bisa mengirim efek** (dengan nama yang sudah bersih), kecuali ucapan dikirim saat mode senyap aktif.
 
 - Ucapan yang diturunkan muncul di riwayat `/moderasi` dengan label **Diturunkan otomatis**, beserta isi ucapan dan kata yang terdeteksi. Bila ternyata salah tangkap, tekan **Batalkan**: ucapan masuk antrean dan tim multimedia bisa menampilkannya.
 - Penyamaran yang tetap terdeteksi: huruf diulang (`anjiiing`), angka dan simbol (`k0nt0l`, `4nj1n9`, `$hit`, `@su`, `p|_|ki`), sensor bintang (`f*ck`, `k*nt*l`), dieja dengan spasi atau tanda baca (`k o n t o l`, `a.n.j.i.n.g`, `kon-tol`), huruf beraksen (`ànjíng`), huruf Kiril/Yunani yang mirip, huruf lebar penuh atau matematis (`ｋｏｎｔｏｌ`, `𝐤𝐨𝐧𝐭𝐨𝐥`), huruf emoji (`🅰🅽🅹🅸🅽🅶`), dan karakter tak terlihat (zero-width).
@@ -144,13 +147,14 @@ NODE_ENV=production MODERASI_PIN=… npm start   # Express menyajikan client/dis
 | `TRUST_PROXY` | kosong | Isi `1` bila server berada di balik reverse proxy |
 | `BADWORDS_FILE` | kosong | File daftar kata kasar tambahan: `kata` (kata utuh) atau `*kata*` (di mana pun dalam kata), satu per baris |
 | `BADWORDS_ALLOW` | kosong | Kata yang tidak boleh dianggap kasar, dipisah koma |
+| `NAMA_PENGGANTI` | `Seseorang` | Nama yang ditampilkan bila nama pengirim mengandung kata kasar |
 | `CORS_ORIGIN` | `http://localhost:5173` | Origin Socket.IO saat development |
 
 ## Event Socket.IO
 
 | Arah | Event | Data |
 | --- | --- | --- |
-| Ponsel → server | `ucapan:kirim` | `{ nama, ucapan, fotoId? }` → ack `{ ok, id, nomor, menunggu, token, cooldownMs }`, atau `{ ok, id, otomatis: true, token: null }` bila diturunkan karena kata kasar, atau `{ ok: false, fotoGagal: true }` bila foto tidak ditemukan, atau `{ ok: false, error }` |
+| Ponsel → server | `ucapan:kirim` | `{ nama, ucapan, fotoId? }` → ack `{ ok, id, nomor, menunggu, token, cooldownMs }`, dengan `nama` dan `namaDisamarkan` (nama diganti karena kata kasar); bila ucapan diturunkan karena kata kasar ack berisi `otomatis: true` dan `efekDitahan` (efek ditahan karena mode senyap), atau `{ ok: false, fotoGagal: true }` bila foto tidak ditemukan, atau `{ ok: false, error }` |
 | Ponsel → server | `ucapan:pantau` | `{ id }` → ack `{ ok, status }` (dipakai setelah tersambung ulang) |
 | Server → ponsel | `ucapan:status` | `{ id, status }`, status: `menunggu`, `tampil`, `teks`, `sembunyi`, `otomatis` (diturunkan karena kata kasar) |
 | Ponsel → server | `efek:kirim` | `{ token, tipe }` → ack `{ ok, cooldownMs }`, atau `{ ok: false, retryInMs }` saat masih jeda, atau `{ ok: false, expired: true }` bila token habis atau ucapan disembunyikan |
@@ -162,7 +166,7 @@ NODE_ENV=production MODERASI_PIN=… npm start   # Express menyajikan client/dis
 | Moderasi → server | `moderasi:putuskan` | `{ id, keputusan }`, keputusan: `tampil`, `teks`, `sembunyi` |
 | Moderasi → server | `moderasi:batalkan` | `{ id }` |
 | Moderasi → server | `moderasi:keluar` | mencabut akses moderator dari koneksi ini |
-| Server → moderasi | `moderasi:status` | `{ menunggu, riwayat, jumlah }` setiap ada perubahan. Item memuat `otomatis` dan `kataKasar: { kolom, kata }` bila terdeteksi kata kasar |
+| Server → moderasi | `moderasi:status` | `{ menunggu, riwayat, jumlah }` setiap ada perubahan. Item memuat `otomatis`, `kataKasar: { kolom, kata }` (kata kasar di ucapan), dan `namaDisamarkan: { asli, kata }` (nama yang diganti) |
 
 REST:
 

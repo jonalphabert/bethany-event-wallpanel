@@ -29,7 +29,8 @@ function moderasiItem(it, fotos) {
     keputusan: it.keputusan || null,
     diputuskanPada: it.diputuskanPada || null,
     otomatis: it.otomatis === true,
-    kataKasar: it.kataKasar || null
+    kataKasar: it.kataKasar || null,
+    namaDisamarkan: it.namaDisamarkan || null
   };
 }
 
@@ -95,23 +96,41 @@ export function setupRealtime(io, { store, tokens, fotos, config, kataKasar }) {
       }
 
       lastSentAt = now;
-      // Kata kasar di nama atau ucapan: langsung diturunkan, tidak pernah sampai ke wall
-      const kataNama = kataKasar?.cek(result.value.nama);
-      const kataUcapan = kataNama ? null : kataKasar?.cek(result.value.ucapan);
-      const terdeteksi = kataNama || kataUcapan ? { kolom: kataNama ? 'nama' : 'ucapan', kata: kataNama || kataUcapan } : null;
-      const item = store.add({ ...result.value, foto, kataKasar: terdeteksi });
+      // Nama berisi kata kasar diganti "Seseorang"; ucapannya tetap diperiksa terpisah
+      let { nama, ucapan } = result.value;
+      const kataNama = kataKasar?.cek(nama);
+      const namaDisamarkan = kataNama ? { asli: nama, kata: kataNama } : null;
+      if (namaDisamarkan) nama = config.namaPengganti;
+      // Ucapan berisi kata kasar langsung diturunkan, tidak pernah sampai ke wall
+      const kataUcapan = kataKasar?.cek(ucapan);
+      const terdeteksi = kataUcapan ? { kolom: 'ucapan', kata: kataUcapan } : null;
+      const item = store.add({ nama, ucapan, foto, kataKasar: terdeteksi, namaDisamarkan });
       if (foto) fotos.lepas(foto);
+      if (namaDisamarkan) console.log(`[kata-kasar] Nama pada ucapan ${item.id} diganti "${nama}" (kata: "${kataNama}")`);
+
+      // Token efek memakai nama yang sudah bersih, jadi tetap diberikan meski ucapannya diturunkan
+      const token = tokens.issue(item.nama, item.id);
+      const infoNama = { nama: item.nama, namaDisamarkan: !!namaDisamarkan };
 
       if (item.otomatis) {
-        console.log(`[kata-kasar] Ucapan ${item.id} diturunkan otomatis (${terdeteksi.kolom}: "${terdeteksi.kata}")`);
+        console.log(`[kata-kasar] Ucapan ${item.id} diturunkan otomatis (kata: "${terdeteksi.kata}")`);
         // Tetap dipantau: bila tim multimedia membatalkan, ponsel pengirim ikut dikabari
         pengirim.set(item.id, socket.id);
         kabariModerasi();
-        ack({ ok: true, id: item.id, nomor: store.items.length, menunggu: false, otomatis: true, token: null });
+        ack({
+          ok: true,
+          id: item.id,
+          nomor: store.items.length,
+          menunggu: false,
+          otomatis: true,
+          efekDitahan: item.ditahan === true,
+          ...infoNama,
+          token,
+          cooldownMs: config.effectCooldownMs
+        });
         return;
       }
 
-      const token = tokens.issue(item.nama, item.id);
       if (item.status === 'tampil') {
         io.to(WALL_ROOM).emit('ucapan:baru', publicItem(item, fotos));
       } else {
@@ -124,6 +143,7 @@ export function setupRealtime(io, { store, tokens, fotos, config, kataKasar }) {
         id: item.id,
         nomor: store.items.length,
         menunggu: item.status === 'menunggu',
+        ...infoNama,
         token,
         cooldownMs: config.effectCooldownMs
       });
@@ -148,10 +168,11 @@ export function setupRealtime(io, { store, tokens, fotos, config, kataKasar }) {
         ack({ ok: false, error: 'Efek tidak dikenal.' });
         return;
       }
-      // Ucapan yang ditahan mode senyap belum boleh memunculkan namanya di wall
+      // Ucapan yang ditahan mode senyap belum boleh memunculkan namanya di wall.
+      // Ucapan yang diturunkan otomatis tetap boleh mengirim efek, kecuali dibuat saat mode senyap.
       const res = tokens.use(payload?.token, (id) => {
         const it = id ? store.get(id) : null;
-        return !!it && it.status === 'menunggu' && it.ditahan === true;
+        return !!it && it.ditahan === true && (it.status === 'menunggu' || it.otomatis === true);
       });
       if (res.blocked) {
         ack({ ok: false, ditahan: true, error: 'Efek bisa dikirim setelah ucapanmu disetujui.' });
