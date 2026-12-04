@@ -48,6 +48,10 @@ export default function Kirim() {
   const [moderasi, setModerasi] = useState(null);
   // Apakah ucapan terakhir dikirim bersama foto
   const [berfoto, setBerfoto] = useState(false);
+  // Nama pengganti bila nama asli mengandung kata kasar
+  const [namaPengganti, setNamaPengganti] = useState(null);
+  // Ucapan yang diturunkan otomatis saat mode senyap: efek ikut ditahan
+  const [efekDitahan, setEfekDitahan] = useState(false);
 
   useEffect(() => {
     getSocket();
@@ -204,6 +208,8 @@ export default function Kirim() {
       setEffectError('');
       setItemId(res.id);
       setModerasi(res.otomatis ? 'otomatis' : res.menunggu ? 'menunggu' : null);
+      setNamaPengganti(res.namaDisamarkan ? res.nama : null);
+      setEfekDitahan(!!res.efekDitahan);
       setBerfoto(!!fotoId);
       setStatus('terkirim');
     } else if (res.fotoGagal) {
@@ -254,16 +260,20 @@ export default function Kirim() {
     setItemId(null);
     setModerasi(null);
     setBerfoto(false);
+    setNamaPengganti(null);
+    setEfekDitahan(false);
     hapusFoto();
   }
 
-  const disembunyikan = moderasi === 'sembunyi' || moderasi === 'otomatis';
+  const disembunyikan = moderasi === 'sembunyi';
   // Ucapan tanpa foto yang ditahan mode senyap belum boleh mengirim efek
-  const ditahan = moderasi === 'menunggu' && !berfoto;
+  const ditahan = (moderasi === 'menunggu' && !berfoto) || (moderasi === 'otomatis' && efekDitahan);
   const effectLocked = effectStatus !== null || disembunyikan || ditahan;
   const sisaDetik = Math.max(1, Math.ceil((cooldownEnd - now) / 1000));
   const doneText = EFEK.find((f) => f.id === effect)?.done;
-  let effectHint = 'Pilih efek. Efek muncul di layar bersama namamu.';
+  let effectHint = moderasi === 'otomatis'
+    ? 'Ucapanmu tidak tampil, tetapi kamu tetap bisa meramaikan layar dengan efek.'
+    : 'Pilih efek. Efek muncul di layar bersama namamu.';
   if (disembunyikan) effectHint = 'Efek tidak tersedia untuk ucapan ini.';
   else if (ditahan) effectHint = 'Efek bisa dikirim setelah ucapanmu disetujui.';
   else if (effectStatus === 'mengirim') effectHint = 'Mengirim efek…';
@@ -448,6 +458,15 @@ export default function Kirim() {
               </div>
 
               {moderasi && <ModerasiNote status={moderasi} berfoto={berfoto} />}
+              {namaPengganti && (
+                <div className="moderasi-note moderasi-note--teks" aria-live="polite">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 8 v4.5 M12 16 h.01" />
+                  </svg>
+                  <span>Namamu ditampilkan sebagai “{namaPengganti}” karena mengandung kata yang kurang pantas.</span>
+                </div>
+              )}
 
               <section className="effects" aria-labelledby="ramai-judul">
                 <div className="effects__head">

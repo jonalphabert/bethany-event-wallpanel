@@ -40,6 +40,8 @@ export const config = {
   moderasiPin: process.env.MODERASI_PIN || '',
   // Daftar kata kasar tambahan, satu per baris: "kata" (kata utuh) atau "*kata*" (di mana pun dalam kata)
   badwordsFile: process.env.BADWORDS_FILE || '',
+  // Pengganti nama pengirim yang mengandung kata kasar
+  namaPengganti: process.env.NAMA_PENGGANTI || 'Seseorang',
   // Kata yang tidak boleh dianggap kasar, dipisah koma (misalnya nama jemaat yang mirip kata kasar)
   badwordsAllow: (process.env.BADWORDS_ALLOW || '').split(',').map((k) => k.trim()).filter(Boolean),
   // Isi "1" bila server berada di balik reverse proxy (Caddy/Nginx) agar IP jemaat terbaca benar
