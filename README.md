@@ -157,7 +157,7 @@ NODE_ENV=production MODERASI_PIN=… npm start   # Express menyajikan client/dis
 
 | Arah | Event | Data |
 | --- | --- | --- |
-| Ponsel → server | `ucapan:kirim` | `{ nama, ucapan, fotoId? }` → ack `{ ok, id, nomor, menunggu, token, cooldownMs }`, dengan `nama` dan `namaDisamarkan` (nama diganti karena kata kasar); bila ucapan diturunkan karena kata kasar ack berisi `otomatis: true` dan `efekDitahan` (efek ditahan karena mode senyap), atau `{ ok: false, fotoGagal: true }` bila foto tidak ditemukan, atau `{ ok: false, error }` |
+| Ponsel → server | `ucapan:kirim` | `{ nama, ucapan, fotoId? }` → ack `{ ok, id, kunci, nomor, menunggu, token, cooldownMs }`, dengan `nama` dan `namaDisamarkan` (nama diganti karena kata kasar); bila ucapan diturunkan karena kata kasar ack berisi `otomatis: true` dan `efekDitahan` (efek ditahan karena mode senyap), atau `{ ok: false, fotoGagal: true }` bila foto tidak ditemukan, atau `{ ok: false, error }` |
 | Ponsel → server | `ucapan:pantau` | `{ id, kunci }` → ack `{ ok, status }` (dipakai setelah tersambung ulang). `kunci` berasal dari ack `ucapan:kirim`, supaya hanya ponsel pengirim yang bisa memantau |
 | Server → ponsel | `ucapan:status` | `{ id, status, token?, cooldownMs? }` (`token` baru bila ucapan disetujui setelah tokennya dicabut atau habis), status: `menunggu`, `tampil`, `teks`, `sembunyi`, `otomatis` (diturunkan karena kata kasar) |
 | Ponsel → server | `efek:kirim` | `{ token, tipe }` → ack `{ ok, cooldownMs }`, atau `{ ok: false, retryInMs }` saat masih jeda, atau `{ ok: false, expired: true }` bila token habis atau ucapan disembunyikan |
