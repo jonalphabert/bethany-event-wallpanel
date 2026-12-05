@@ -80,7 +80,7 @@ Ketik `make` untuk melihat semua perintah. Yang paling sering dipakai:
 | Perintah | Fungsi |
 | --- | --- |
 | `make install` | Pemasangan pertama: membuat `.env` dari `.env.example` (PIN moderasi acak bila kosong), build image, lalu menjalankan |
-| `make update` | `git pull` dari `master`, build ulang, jalankan ulang, lalu hapus image lama. Branch lain: `make update BRANCH=nama-branch` |
+| `make update` | `git pull` dari `master`, cadangkan data ke `backups/` (lewati dengan `SKIP_BACKUP=1`), build ulang, jalankan ulang, lalu hapus image lama. Branch lain: `make update BRANCH=nama-branch` |
 | `make restart` / `make stop` / `make down` | Mulai ulang / hentikan / hapus container (data tetap aman) |
 | `make logs` / `make status` / `make pin` | Lihat log / status dan healthcheck / PIN moderasi |
 | `make backup` / `make restore FILE=…` | Cadangkan / pulihkan ucapan dan foto (ke folder `backups/`) |

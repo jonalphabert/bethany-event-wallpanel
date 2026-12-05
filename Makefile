@@ -29,7 +29,7 @@ CURRENT_BRANCH := $(shell git rev-parse --abbrev-ref HEAD 2>/dev/null)
 PORT_HOST := $(shell [ -f .env ] && sed -n 's/^PORT=\([0-9][0-9]*\).*/\1/p' .env | tail -n 1)
 PORT_HOST := $(if $(PORT_HOST),$(PORT_HOST),3000)
 
-.PHONY: help install env check update pull build up start stop down restart \
+.PHONY: help install env check update pull pre-update-backup build up start stop down restart \
         logs ps status health pin shell backup restore prune clean destroy \
         dev dev-up dev-down dev-restart dev-logs dev-shell dev-rebuild dev-clean \
         npm-install test build-local
@@ -69,7 +69,7 @@ env: ## Buat .env dari .env.example (PIN acak bila kosong); tidak menimpa .env y
 		echo "MODERASI_PIN acak dibuat dan disimpan di .env."; \
 	fi
 
-update: pull build up prune ## Ambil kode terbaru (git pull), build ulang, jalankan ulang
+update: pull pre-update-backup build up prune ## Ambil kode terbaru, cadangkan data, build ulang, jalankan ulang
 	@echo "Update selesai."
 	@$(MAKE) --no-print-directory ps
 
@@ -133,6 +133,17 @@ backup: ## Cadangkan volume data (ucapan + foto) ke backups/
 	docker run --rm -v $(VOLUME):/data:ro -v "$(CURDIR)/$(BACKUP_DIR)":/backup alpine \
 		tar czf /backup/$$file -C /data . \
 		&& echo "Cadangan tersimpan: $(BACKUP_DIR)/$$file"
+
+# Dipanggil oleh `make update`. Lewati dengan `make update SKIP_BACKUP=1`.
+pre-update-backup:
+	@if [ -n "$(SKIP_BACKUP)" ]; then \
+		echo "Cadangan sebelum update dilewati (SKIP_BACKUP)."; \
+	elif docker volume inspect $(VOLUME) >/dev/null 2>&1; then \
+		echo "Mencadangkan data sebelum update..."; \
+		$(MAKE) --no-print-directory backup; \
+	else \
+		echo "Volume $(VOLUME) belum ada, cadangan dilewati."; \
+	fi
 
 restore: ## Pulihkan data dari cadangan: make restore FILE=backups/ucapan-xxx.tar.gz
 	@[ -n "$(FILE)" ] || { echo "Pakai: make restore FILE=$(BACKUP_DIR)/ucapan-xxxx.tar.gz"; exit 1; }
