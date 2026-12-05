@@ -21,7 +21,9 @@ SERVICE     := app
 PROJECT     := salam-natal
 VOLUME      := $(PROJECT)_ucapan-data
 BACKUP_DIR  := backups
-BRANCH      ?= $(shell git rev-parse --abbrev-ref HEAD 2>/dev/null)
+# Branch yang dipakai `make update`; ganti dengan `make update BRANCH=nama-branch`
+BRANCH      ?= master
+CURRENT_BRANCH := $(shell git rev-parse --abbrev-ref HEAD 2>/dev/null)
 
 # Port dari .env (bila ada) untuk menampilkan alamat
 PORT_HOST := $(shell [ -f .env ] && sed -n 's/^PORT=\([0-9][0-9]*\).*/\1/p' .env | tail -n 1)
@@ -71,7 +73,13 @@ update: pull build up prune ## Ambil kode terbaru (git pull), build ulang, jalan
 	@echo "Update selesai."
 	@$(MAKE) --no-print-directory ps
 
-pull: ## Ambil kode terbaru dari git (hanya fast-forward)
+pull: ## Ambil kode terbaru dari git (bawaan: master, hanya fast-forward)
+	@if [ "$(CURRENT_BRANCH)" != "$(BRANCH)" ]; then \
+		echo "Branch aktif '$(CURRENT_BRANCH)', bukan '$(BRANCH)'."; \
+		echo "Pindah dulu: git checkout $(BRANCH)"; \
+		echo "atau pakai branch ini: make update BRANCH=$(CURRENT_BRANCH)"; \
+		exit 1; \
+	fi
 	git pull --ff-only origin $(BRANCH)
 
 build: ## Build image production
