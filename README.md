@@ -73,6 +73,22 @@ Pembersihan otomatis (saat server mulai dan tiap 5 menit):
 
 Setelah acara selesai, hapus folder foto (`/app/data/foto` di volume `ucapan-data`) bila foto jemaat tidak perlu disimpan.
 
+## Perintah singkat (Makefile)
+
+Ketik `make` untuk melihat semua perintah. Yang paling sering dipakai:
+
+| Perintah | Fungsi |
+| --- | --- |
+| `make install` | Pemasangan pertama: membuat `.env` dari `.env.example` (PIN moderasi acak bila kosong), build image, lalu menjalankan |
+| `make update` | `git pull`, build ulang, jalankan ulang, lalu hapus image lama |
+| `make restart` / `make stop` / `make down` | Mulai ulang / hentikan / hapus container (data tetap aman) |
+| `make logs` / `make status` / `make pin` | Lihat log / status dan healthcheck / PIN moderasi |
+| `make backup` / `make restore FILE=…` | Cadangkan / pulihkan ucapan dan foto (ke folder `backups/`) |
+| `make dev` / `make dev-down` | Development dengan hot reload |
+| `make test` | Uji server tanpa Docker |
+
+`make destroy` menghapus volume data juga dan meminta konfirmasi lebih dulu.
+
 ## Development dengan Docker (hot reload)
 
 ```bash
