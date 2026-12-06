@@ -28,6 +28,32 @@ test('tidak menandai ucapan Natal yang wajar', () => {
   for (const t of wajar) assert.equal(cek(t), null, `seharusnya aman: ${t}`);
 });
 
+test('kata tambahan dari daftar Desember 2026', () => {
+  const kasar = [
+    'dasar bangsad', 'b4ngc4t', 'ngentod', 'jembotmu', 'dancuk', 'bujanginam', 'dumbass', 'asswipe',
+    'anjink', 'anjai lu', 'njeng', 'bejat', 'kurang ajar', 'ngaceng', 'ancok', 'damput', 'diampot',
+    'ndhasmu', 'lambemu', 'cocotmu', 'koplak', 'bodat', 'jampurut', 'faggot', 'wanker', 'douchebag',
+    'scumbag', 'pissed off', 'bollocks', 'arsehole', 'goddamn'
+  ];
+  for (const t of kasar) assert.ok(cek(t), `seharusnya terdeteksi: ${t}`);
+  const wajar = [
+    'pasar loak', 'tukang loak barang bekas', 'peace pis ya', 'hatur nuhun pisan', 'pisang goreng',
+    'arsenal menang', 'kopi lokal', 'dampak positif', 'bejana', 'kurang tidur', 'lambe turah'
+  ];
+  for (const t of wajar) assert.equal(cek(t), null, `seharusnya aman: ${t}`);
+});
+
+test('mendeteksi promosi judi online', () => {
+  const judi = [
+    'main judol yuk', 'judi online', 'JUDI ONLINE terpercaya', 'situs judi', 'situs slot gacor',
+    'slot gacor hari ini', 's l o t g a c o r', 'sl0t g4c0r', 'slot maxwin', 'rtp slot', 'rtpslot live',
+    'togel online', 'bandar togel', 'bocoran togel hari ini', 'situsjudionline.com', 'daftarslotgacor88'
+  ];
+  for (const t of judi) assert.ok(cek(t), `seharusnya terdeteksi: ${t}`);
+  const wajar = ['slot waktu ibadah', 'jam slot pelayanan', 'latihan judo', 'online meeting', 'situs gereja'];
+  for (const t of wajar) assert.equal(cek(t), null, `seharusnya aman: ${t}`);
+});
+
 test('daftar tambahan dan pengecualian', () => {
   const d = buatPendeteksi({ tambahan: ['babi', '*setan*'], pengecualian: ['tai'] });
   assert.equal(d.cek('babi lu'), 'babi');
