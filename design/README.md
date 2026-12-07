@@ -47,6 +47,35 @@ Motif penghubung: Bintang Betlehem. Di ponsel ia menjadi perangko di sudut formu
 - Ponsel: ack ucapan membawa token sekali pakai, lalu `socket.emit('efek', { token, tipe })`. Server menolak token yang sudah dipakai.
 - Wall: `socket.on('efek', cmd)`. Boneka bulat (ornamen) atau segitiga (cemara) muncul dari bawah, acak di sisi kiri atau kanan, menyemburkan efek, lalu menampilkan nama pengirim. Total ±4,4 detik, maksimal dua efek bersamaan, lapisan efek di bawah kartu.
 
+### Selfie dan moderasi (MVP 1)
+
+| Artboard | Isi |
+| --- | --- |
+| `Kirim-Selfie.dc.html` | `/kirim` dengan selfie opsional (interaktif) |
+| `Kirim-Selfie-Mengunggah.dc.html`, `-Pratinjau`, `-GagalFoto`, `-Terkirim` | Keadaan unggah foto |
+| `Moderasi.dc.html` | `/moderasi` untuk tim multimedia (interaktif) |
+| `Alur-Selfie.dc.html` | Diagram alur selfie |
+| `Wall-Foto.dc.html` | Kartu dengan selfie di `/wall` |
+
+## MVP 2 · Produk multi-event (`salam-natal/MVP2-*`)
+
+Halaman kedua di kanvas yang sama. Satu akun bisa punya banyak event, satu event punya banyak moderator (kode event + PIN), dan tampilan bisa diatur penuh per event. Nama produk "Layar Ucapan" masih nama kerja.
+
+| Kelompok | Artboard |
+| --- | --- |
+| Peta produk | `MVP2-Alur` |
+| Pemilik akun | `MVP2-Dashboard`, `MVP2-BuatEvent`, `MVP2-Paket` |
+| Studio tampilan | `MVP2-Studio` (interaktif: tema, latar, kartu, animasi, efek) |
+| Fitur dan moderator | `MVP2-Fitur`, `MVP2-ModeratorMasuk` |
+| Tema Lebaran dan Imlek | `MVP2-Wall-Lebaran`, `MVP2-Wall-Imlek`, `MVP2-Kirim-Lebaran`, `MVP2-Kirim-Imlek` |
+| Tujuh tema baru | `MVP2-TemaWall` dan `MVP2-TemaKirim` (komponen dengan prop `tema`), dibungkus oleh `MVP2-Wall-*` dan `MVP2-Kirim-*` untuk Ulang tahun, Wisuda, Paskah, Ramadan, Tahun Baru, dan Gathering kantor. Pernikahan memakai komponen langsung. |
+| Fitur wajib | `MVP2-Moderasi` (multi-event), `MVP2-StatusLayar`, `MVP2-Rekap` (buku ucapan PDF, ZIP foto), `MVP2-Tim` (panitia dan hak akses), `MVP2-Bagikan` (QR dan file siap cetak), `MVP2-Latihan` (mode gladi) |
+
+Catatan:
+- File cetak (poster, kartu meja) dibuat sebagai PDF siap cetak. Tidak ada jasa cetak.
+- Mode latihan dibatasi: 30 ucapan, 2 jam per sesi, 1 layar, 10 ponsel, tanpa selfie, disimpan sementara di Redis, dan layar menampilkan pita "LATIHAN".
+- Placeholder `[domain]`, `[HARGA]`, dan `[METODE PEMBAYARAN]` belum ditentukan.
+
 ## `pohon-ucapan/` (versi alternatif)
 
 | Artboard | Isi |
