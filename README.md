@@ -4,7 +4,7 @@ Ucapan Natal jemaat dari ponsel, tampil real-time di layar LED gereja.
 
 - **`/kirim`**: jemaat menulis nama (maks. 40 karakter) dan ucapan (maks. 100 karakter) dari ponsel, bisa menambahkan **selfie (opsional)**, lalu bisa mengirim efek ke layar (Confetti, Hujan bintang, Lonceng, Kembang api, Lilin) berkali-kali, dengan jeda 3 detik antar efek.
 - **`/wall`**: panggung 1920 × 1080 untuk layar LED. Ucapan tampil bergiliran sebagai tumpukan kartu; ucapan berfoto tampil sebagai polaroid di kartu. Efek tampil sebagai boneka kecil yang muncul dari bawah, miring dari samping, atau turun dari atas, beserta nama pengirimnya.
-- **`/moderasi`**: halaman tim multimedia (memakai PIN) untuk memeriksa ucapan berfoto sebelum tampil, serta menyalakan **mode senyap** untuk menahan semua ucapan.
+- **`/moderasi`**: halaman tim multimedia (memakai PIN) untuk memeriksa ucapan berfoto sebelum tampil, menyalakan **mode senyap** untuk menahan semua ucapan, serta mengatur apakah jemaat **boleh mengirim selfie**.
 
 Desain lengkapnya ada di [`design/`](design/README.md).
 
@@ -60,6 +60,16 @@ Di `/moderasi` ada sakelar **Mode senyap**. Saat aktif, **semua** ucapan baru (t
 - Selama ditahan, ucapan tanpa foto belum bisa mengirim efek, supaya nama pengirim tidak muncul di layar sebelum disetujui.
 - Mematikan mode senyap tidak otomatis menampilkan ucapan yang sudah ditahan; ucapan itu tetap menunggu keputusan.
 - Status mode senyap disimpan di `pengaturan.json` (di samping file data), jadi tetap berlaku setelah server dimulai ulang.
+
+### Izin selfie
+
+Di `/moderasi` ada sakelar **Selfie jemaat** (bawaan: **Diizinkan**). Matikan bila tim multimedia tidak ingin menerima foto, misalnya saat antrean terlalu ramai untuk diperiksa.
+
+- Saat dinonaktifkan, pilihan selfie langsung hilang dari `/kirim` di semua ponsel yang sedang terbuka, tanpa perlu memuat ulang halaman.
+- Foto yang sudah dipilih tetapi belum dikirim dilepas, dan jemaat diberi tahu bahwa ucapannya tetap bisa dikirim tanpa foto.
+- Server ikut menolak: `POST /api/foto` membalas `403`, dan `ucapan:kirim` yang membawa `fotoId` ditolak dengan `selfieNonaktif: true`.
+- Ucapan berfoto yang sudah masuk antrean sebelum selfie dinonaktifkan tetap menunggu keputusan di `/moderasi`.
+- Bisa digabung dengan mode senyap. Status izin selfie juga disimpan di `pengaturan.json`, jadi tetap berlaku setelah server dimulai ulang.
 
 Supaya wall tidak bolak-balik meminta gambar:
 

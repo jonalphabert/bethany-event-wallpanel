@@ -43,6 +43,11 @@ app.get('/api/ucapan', (_req, res) => {
 app.post(
   '/api/foto',
   (req, res, next) => {
+    // Selfie dinonaktifkan tim multimedia: tolak sebelum badan request dibaca
+    if (!store.selfieAllowed) {
+      res.status(403).json({ ok: false, selfieNonaktif: true, error: 'Selfie sedang tidak diterima. Kirim ucapanmu tanpa foto.' });
+      return;
+    }
     if (!fotoLimiter.hit(req.ip)) {
       res.status(429).json({ ok: false, error: 'Terlalu banyak unggahan. Coba lagi beberapa menit lagi.' });
       return;
