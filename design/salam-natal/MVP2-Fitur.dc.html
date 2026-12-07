@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Fitur dan moderator event</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&amp;family=Lora:wght@600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#842D40}a:hover{color:#5E1F2D}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F6F1E7; font-family: 'DM Sans', system-ui, sans-serif; color: #1B2A25;">
+  <header style="background: #123B32; color: #FFF5E3;">
+    <div style="max-width: 1360px; margin: 0 auto; padding: 12px 24px 0; display: flex; flex-direction: column; gap: 10px;">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px;">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; min-width: 0;">
+          <a href="MVP2-Dashboard.dc.html" style="display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: #E9DFC9; text-decoration: none; font-size: 15px; font-weight: 500;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Event saya</a>
+          <h1 style="margin: 0; font-family: 'Lora', Georgia, serif; font-weight: 600; font-size: 22px; line-height: 1.2;">Natal Bethany 2026</h1>
+          <span style="padding: 3px 10px; border-radius: 999px; background: #E4EFE9; color: #24493D; font-size: 12px; font-weight: 700; letter-spacing: 0.04em;">Terjadwal · 24 Des</span>
+        </div>
+        <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: #D6B779;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"></path></svg>Tersimpan otomatis</span>
+      </div>
+      <nav aria-label="Pengaturan event" style="display: flex; flex-wrap: wrap; gap: 4px;">
+        <a href="MVP2-Studio.dc.html" style="padding: 12px 14px; border-bottom: 3px solid transparent; color: #E9DFC9; text-decoration: none; font-size: 15px; font-weight: 500;">Tampilan</a>
+        <a href="MVP2-Fitur.dc.html" aria-current="page" style="padding: 12px 14px; border-bottom: 3px solid #D6B779; color: #FFF5E3; text-decoration: none; font-size: 15px; font-weight: 700;">Fitur &amp; moderator</a>
+        <a href="#bagikan" style="padding: 12px 14px; border-bottom: 3px solid transparent; color: #E9DFC9; text-decoration: none; font-size: 15px; font-weight: 500;">Bagikan &amp; QR</a>
+        <a href="#rekap" style="padding: 12px 14px; border-bottom: 3px solid transparent; color: #E9DFC9; text-decoration: none; font-size: 15px; font-weight: 500;">Rekap</a>
+      </nav>
+    </div>
+  </header>
+
+  <main style="max-width: 1360px; margin: 0 auto; padding: 28px 24px 56px; display: flex; flex-direction: column; gap: 24px;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 24px; align-items: start;">
+      <div style="display: flex; flex-direction: column; gap: 24px; min-width: 0;">
+
+        <section aria-labelledby="f-form" style="display: flex; flex-direction: column; gap: 16px; padding: 22px; background: #FFFDF8; border: 1px solid #E2D8C3; border-radius: 12px;">
+          <h2 id="f-form" style="margin: 0; font-size: 18px; font-weight: 700;">Formulir tamu</h2>
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;">
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+              <label for="f-nama" style="font-size: 14px; font-weight: 600;">Batas nama</label>
+              <input id="f-nama" type="text" value="40" style="min-height: 44px; padding: 0 12px; border: 1.5px solid #8A7F63; border-radius: 8px; background: #FFFFFF; font-family: 'DM Sans', system-ui, sans-serif; font-size: 16px; color: #1B2A25;">
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+              <label for="f-ucapan" style="font-size: 14px; font-weight: 600;">Batas ucapan</label>
+              <input id="f-ucapan" type="text" value="100" style="min-height: 44px; padding: 0 12px; border: 1.5px solid #8A7F63; border-radius: 8px; background: #FFFFFF; font-family: 'DM Sans', system-ui, sans-serif; font-size: 16px; color: #1B2A25;">
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+              <label for="f-jeda" style="font-size: 14px; font-weight: 600;">Jeda kirim</label>
+              <input id="f-jeda" type="text" value="5 detik" style="min-height: 44px; padding: 0 12px; border: 1.5px solid #8A7F63; border-radius: 8px; background: #FFFFFF; font-family: 'DM Sans', system-ui, sans-serif; font-size: 16px; color: #1B2A25;">
+            </div>
+          </div>
+          <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #55625C;">Ucapan maksimal 140 karakter, supaya tetap terbaca besar di layar.</p>
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <span id="f-kata" style="font-size: 14px; font-weight: 600;">Filter kata</span>
+            <div aria-labelledby="f-kata" style="display: flex; flex-wrap: wrap; gap: 6px; padding: 10px; border: 1.5px solid #8A7F63; border-radius: 8px; background: #FFFFFF;">
+              <span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px 4px 10px; border-radius: 999px; background: #EFE7D6; font-size: 14px;">promo<button type="button" aria-label="Hapus kata promo" style="width: 28px; height: 28px; border: 0; border-radius: 50%; background: transparent; color: #4B4636; cursor: pointer; font-size: 16px;">×</button></span>
+              <span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px 4px 10px; border-radius: 999px; background: #EFE7D6; font-size: 14px;">judi<button type="button" aria-label="Hapus kata judi" style="width: 28px; height: 28px; border: 0; border-radius: 50%; background: transparent; color: #4B4636; cursor: pointer; font-size: 16px;">×</button></span>
+              <span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px 4px 10px; border-radius: 999px; background: #EFE7D6; font-size: 14px;">http<button type="button" aria-label="Hapus kata http" style="width: 28px; height: 28px; border: 0; border-radius: 50%; background: transparent; color: #4B4636; cursor: pointer; font-size: 16px;">×</button></span>
+              <input type="text" aria-label="Tambah kata" placeholder="Tambah kata…" style="flex: 1 1 120px; min-height: 36px; border: 0; background: transparent; font-family: 'DM Sans', system-ui, sans-serif; font-size: 16px; color: #1B2A25;">
+            </div>
+            <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #55625C;">Ucapan yang mengandung kata ini tidak langsung tampil, tetapi masuk antrean moderasi.</p>
+          </div>
+        </section>
+
+        <section aria-labelledby="f-selfie" style="display: flex; flex-direction: column; gap: 14px; padding: 22px; background: #FFFDF8; border: 1px solid #E2D8C3; border-radius: 12px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px;">
+            <div style="display: flex; flex-direction: column; gap: 2px;">
+              <h2 id="f-selfie" style="margin: 0; font-size: 18px; font-weight: 700;">Selfie</h2>
+              <span style="font-size: 14px; color: #55625C;">Tamu boleh menambahkan foto. Tetap opsional.</span>
+            </div>
+            <button type="button" role="switch" aria-checked="true" aria-labelledby="f-selfie" style="flex-shrink: 0; position: relative; width: 56px; height: 32px; border: 0; border-radius: 999px; background: #842D40; cursor: pointer;"><span aria-hidden="true" style="position: absolute; top: 4px; left: 28px; width: 24px; height: 24px; border-radius: 50%; background: #FFFFFF;"></span></button>
+          </div>
+          <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px;">
+            <legend style="padding: 0; margin-bottom: 8px; font-size: 14px; font-weight: 600;">Ucapan berfoto</legend>
+            <label style="display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border: 2px solid #842D40; border-radius: 10px; background: #FFF5E3; cursor: pointer;"><input type="radio" name="f-foto" checked style="margin: 2px 0 0; width: 18px; height: 18px; accent-color: #842D40;"><span style="display: flex; flex-direction: column; gap: 2px;"><b style="font-size: 15px;">Diperiksa moderator dulu</b><span style="font-size: 13px; color: #55625C;">Disarankan. Seperti MVP 1: Tampilkan, Tanpa foto, atau Sembunyikan.</span></span></label>
+            <label style="display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border: 1.5px solid #D8CDB6; border-radius: 10px; background: #FFFFFF; cursor: pointer;"><input type="radio" name="f-foto" style="margin: 2px 0 0; width: 18px; height: 18px; accent-color: #842D40;"><span style="display: flex; flex-direction: column; gap: 2px;"><b style="font-size: 15px;">Langsung tampil</b><span style="font-size: 13px; color: #55625C;">Untuk acara kecil yang tamunya saling kenal.</span></span></label>
+          </fieldset>
+          <div style="display: flex; flex-direction: column; gap: 6px;">
+            <label for="f-izin" style="font-size: 14px; font-weight: 600;">Teks persetujuan di formulir</label>
+            <input id="f-izin" type="text" value="Fotomu tampil di layar setelah diperiksa panitia." style="min-height: 44px; padding: 0 12px; border: 1.5px solid #8A7F63; border-radius: 8px; background: #FFFFFF; font-family: 'DM Sans', system-ui, sans-serif; font-size: 16px; color: #1B2A25;">
+          </div>
+        </section>
+
+        <section aria-labelledby="f-teks" style="display: flex; flex-direction: column; gap: 12px; padding: 22px; background: #FFFDF8; border: 1px solid #E2D8C3; border-radius: 12px;">
+          <h2 id="f-teks" style="margin: 0; font-size: 18px; font-weight: 700;">Ucapan tanpa foto</h2>
+          <label style="display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border: 2px solid #842D40; border-radius: 10px; background: #FFF5E3; cursor: pointer;"><input type="radio" name="f-teksmod" checked style="margin: 2px 0 0; width: 18px; height: 18px; accent-color: #842D40;"><span style="display: flex; flex-direction: column; gap: 2px;"><b style="font-size: 15px;">Langsung tampil</b><span style="font-size: 13px; color: #55625C;">Moderator tetap bisa menyembunyikannya setelah tampil.</span></span></label>
+          <label style="display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border: 1.5px solid #D8CDB6; border-radius: 10px; background: #FFFFFF; cursor: pointer;"><input type="radio" name="f-teksmod" style="margin: 2px 0 0; width: 18px; height: 18px; accent-color: #842D40;"><span style="display: flex; flex-direction: column; gap: 2px;"><b style="font-size: 15px;">Semua ucapan diperiksa dulu</b><span style="font-size: 13px; color: #55625C;">Untuk acara resmi atau tamu yang tidak dikenal.</span></span></label>
+        </section>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 24px; min-width: 0;">
+        <section aria-labelledby="f-efek" style="display: flex; flex-direction: column; gap: 12px; padding: 22px; background: #FFFDF8; border: 1px solid #E2D8C3; border-radius: 12px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px;">
+            <div style="display: flex; flex-direction: column; gap: 2px;">
+              <h2 id="f-efek" style="margin: 0; font-size: 18px; font-weight: 700;">Efek “Ramaikan layar”</h2>
+              <span style="font-size: 14px; color: #55625C;">5 efek Natal · jeda 3 detik per tamu</span>
+            </div>
+            <button type="button" role="switch" aria-checked="true" aria-labelledby="f-efek" style="flex-shrink: 0; position: relative; width: 56px; height: 32px; border: 0; border-radius: 999px; background: #842D40; cursor: pointer;"><span aria-hidden="true" style="position: absolute; top: 4px; left: 28px; width: 24px; height: 24px; border-radius: 50%; background: #FFFFFF;"></span></button>
+          </div>
+          <a href="MVP2-Studio.dc.html" style="align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 600;">Pilih efek di Tampilan › Efek</a>
+        </section>
+
+        <section aria-labelledby="f-tenang" style="display: flex; flex-direction: column; gap: 14px; padding: 22px; background: #FFFDF8; border: 1px solid #E2D8C3; border-radius: 12px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px;">
+            <div style="display: flex; flex-direction: column; gap: 2px;">
+              <h2 id="f-tenang" style="margin: 0; font-size: 18px; font-weight: 700;">Mode tenang</h2>
+              <span style="font-size: 14px; color: #55625C;">Tombol di halaman moderasi untuk doa, khotbah, atau sambutan.</span>
+            </div>
+            <button type="button" role="switch" aria-checked="true" aria-labelledby="f-tenang" style="flex-shrink: 0; position: relative; width: 56px; height: 32px; border: 0; border-radius: 999px; background: #842D40; cursor: pointer;"><span aria-hidden="true" style="position: absolute; top: 4px; left: 28px; width: 24px; height: 24px; border-radius: 50%; background: #FFFFFF;"></span></button>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px;">
+            <label for="f-tenang-teks" style="font-size: 14px; font-weight: 600;">Teks di layar selama mode tenang</label>
+            <input id="f-tenang-teks" type="text" value="Mari kita berdoa" style="min-height: 44px; padding: 0 12px; border: 1.5px solid #8A7F63; border-radius: 8px; background: #FFFFFF; font-family: 'DM Sans', system-ui, sans-serif; font-size: 16px; color: #1B2A25;">
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <span id="f-tenang-auto" style="font-size: 14px; font-weight: 600;">Selesai otomatis setelah</span>
+            <div role="group" aria-labelledby="f-tenang-auto" style="display: flex; flex-wrap: wrap; gap: 6px;">
+              <button type="button" aria-pressed="false" style="flex: 1; min-height: 44px; padding: 0 12px; border: 1.5px solid #CFC3A9; border-radius: 8px; background: #FFFFFF; color: #1B2A25; font-family: 'DM Sans', system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer;">10 menit</button>
+              <button type="button" aria-pressed="true" style="flex: 1; min-height: 44px; padding: 0 12px; border: 1.5px solid #123B32; border-radius: 8px; background: #123B32; color: #FFF5E3; font-family: 'DM Sans', system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer;">20 menit</button>
+              <button type="button" aria-pressed="false" style="flex: 1; min-height: 44px; padding: 0 12px; border: 1.5px solid #CFC3A9; border-radius: 8px; background: #FFFFFF; color: #1B2A25; font-family: 'DM Sans', system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer;">30 menit</button>
+              <button type="button" aria-pressed="false" style="flex: 1; min-height: 44px; padding: 0 12px; border: 1.5px solid #CFC3A9; border-radius: 8px; background: #FFFFFF; color: #1B2A25; font-family: 'DM Sans', system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap;">Manual</button>
+            </div>
+          </div>
+          <ul style="margin: 0; padding: 12px 14px 12px 32px; border-radius: 10px; background: #F6F1E7; display: flex; flex-direction: column; gap: 4px; font-size: 13px; line-height: 1.5; color: #4B4636;">
+            <li>Ucapan tetap diterima dan diantrekan, lalu tampil berurutan setelah mode selesai.</li>
+            <li>Efek ditolak dengan pesan yang jelas di ponsel tamu. Jeda efek tamu tidak terpakai.</li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="f-layar" style="display: flex; flex-direction: column; gap: 12px; padding: 22px; background: #FFFDF8; border: 1px solid #E2D8C3; border-radius: 12px;">
+          <h2 id="f-layar" style="margin: 0; font-size: 18px; font-weight: 700;">Kunci layar</h2>
+          <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #55625C;">Dibutuhkan sekali saat membuka [domain]/w/NATAL26 di PC operator, supaya orang lain tidak bisa menayangkan layar acaramu.</p>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
+            <span style="padding: 10px 16px; border-radius: 8px; background: #123B32; color: #FFF5E3; font-size: 22px; font-weight: 700; letter-spacing: 0.16em; font-variant-numeric: tabular-nums;">7K2-Q9P</span>
+            <button type="button" style="min-height: 44px; padding: 0 14px; border: 1.5px solid #842D40; border-radius: 6px; background: transparent; color: #842D40; font-family: 'DM Sans', system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer;">Salin</button>
+            <button type="button" style="min-height: 44px; padding: 0 14px; border: 1.5px solid #8A7F63; border-radius: 6px; background: transparent; color: #4B4636; font-family: 'DM Sans', system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer;">Buat ulang</button>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <section aria-labelledby="f-mod" style="display: flex; flex-direction: column; gap: 16px; padding: 22px; background: #FFFDF8; border: 1px solid #E2D8C3; border-radius: 12px;">
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px;">
+        <div style="display: flex; flex-direction: column; gap: 4px;">
+          <h2 id="f-mod" style="margin: 0; font-size: 18px; font-weight: 700;">Moderator · 3 dari 5</h2>
+          <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #55625C;">Moderator masuk di <b style="color: #1B2A25;">[domain]/m</b> dengan kode <b style="color: #1B2A25;">NATAL26</b> dan PIN masing-masing. Tidak perlu akun.</p>
+        </div>
+        <a href="MVP2-ModeratorMasuk.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 600;">Lihat halaman masuk moderator</a>
+      </div>
+
+      <div style="overflow-x: auto; border: 1px solid #E2D8C3; border-radius: 10px;">
+        <table style="width: 100%; min-width: 760px; border-collapse: collapse; font-size: 15px;">
+          <thead>
+            <tr style="background: #F1EADB; text-align: left;">
+              <th scope="col" style="padding: 12px 16px; font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #4B4636;">Nama</th>
+              <th scope="col" style="padding: 12px 16px; font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #4B4636;">PIN</th>
+              <th scope="col" style="padding: 12px 16px; font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #4B4636;">Boleh</th>
+              <th scope="col" style="padding: 12px 16px; font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #4B4636;">Status</th>
+              <th scope="col" style="padding: 12px 16px;"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);">Aksi</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <sc-for list="{{mods}}" as="m" hint-placeholder-count="3">
+              <tr style="border-top: 1px solid #E2D8C3;">
+                <th scope="row" style="padding: 12px 16px; text-align: left; font-weight: 700;">{{m.nama}}</th>
+                <td style="padding: 12px 16px; font-variant-numeric: tabular-nums; letter-spacing: 0.1em;">{{m.pin}}</td>
+                <td style="padding: 12px 16px; color: #4B4636;">{{m.hak}}</td>
+                <td style="padding: 12px 16px;"><span style="{{m.statusStyle}}">{{m.status}}</span></td>
+                <td style="padding: 8px 16px; text-align: right; white-space: nowrap;">
+                  <button type="button" aria-label="{{m.gantiLabel}}" style="min-height: 44px; padding: 0 12px; border: 1.5px solid #8A7F63; border-radius: 6px; background: transparent; color: #4B4636; font-family: 'DM Sans', system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer;">Ganti PIN</button>
+                  <button type="button" aria-label="{{m.cabutLabel}}" style="min-height: 44px; padding: 0 12px; margin-left: 6px; border: 1.5px solid #842D40; border-radius: 6px; background: transparent; color: #842D40; font-family: 'DM Sans', system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer;">Cabut</button>
+                </td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </div>
+
+      <form style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; padding: 16px; border: 1.5px dashed #CFC3A9; border-radius: 10px;">
+        <div style="flex: 1 1 220px; display: flex; flex-direction: column; gap: 6px;">
+          <label for="f-mod-nama" style="font-size: 14px; font-weight: 600;">Nama moderator baru</label>
+          <input id="f-mod-nama" type="text" placeholder="mis. Kak Yohana" style="min-height: 44px; padding: 0 12px; border: 1.5px solid #8A7F63; border-radius: 8px; background: #FFFFFF; font-family: 'DM Sans', system-ui, sans-serif; font-size: 16px; color: #1B2A25;">
+        </div>
+        <fieldset style="flex: 1 1 300px; margin: 0; padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: 6px 16px;">
+          <legend style="padding: 0; margin-bottom: 6px; font-size: 14px; font-weight: 600;">Boleh</legend>
+          <label style="display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 15px;"><input type="checkbox" checked style="width: 18px; height: 18px; accent-color: #842D40;">Moderasi ucapan</label>
+          <label style="display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 15px;"><input type="checkbox" checked style="width: 18px; height: 18px; accent-color: #842D40;">Mode tenang</label>
+        </fieldset>
+        <button type="button" style="min-height: 48px; padding: 0 20px; border: 0; border-radius: 8px; background: #842D40; color: #FFF5E3; font-family: 'DM Sans', system-ui, sans-serif; font-size: 16px; font-weight: 600; cursor: pointer;">Tambah &amp; buat PIN</button>
+      </form>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1240}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const chip = (bg, fg) => `display: inline-block; padding: 4px 10px; border-radius: 999px; background: ${bg}; color: ${fg}; font-size: 13px; font-weight: 700;`;
+    const m = (nama, pin, hak, status, on) => ({ nama, pin, hak, status, statusStyle: on ? chip('#E4EFE9', '#24493D') : chip('#EFE7D6', '#5A4A2A'), gantiLabel: `Ganti PIN ${nama}`, cabutLabel: `Cabut akses ${nama}` });
+    return {
+      mods: [
+        m('Tim Multimedia 1', '•••• 41', 'Moderasi, mode tenang', 'Belum pernah masuk', false),
+        m('Tim Multimedia 2', '•••• 07', 'Moderasi, mode tenang', 'Belum pernah masuk', false),
+        m('Pdt. Samuel', '•••• 93', 'Mode tenang saja', 'Belum pernah masuk', false)
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

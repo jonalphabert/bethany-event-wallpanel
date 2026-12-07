@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Moderator masuk</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&amp;family=Lora:wght@600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#842D40}a:hover{color:#5E1F2D}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; padding: 48px 16px; background: #123B32; font-family: 'DM Sans', system-ui, sans-serif; color: #1B2A25; display: flex; flex-direction: column; align-items: center; gap: 28px;">
+  <div style="display: flex; align-items: center; gap: 10px; color: #FFF5E3;">
+    <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="5" width="20" height="16" rx="2.5" fill="#D6B779" transform="rotate(8 17 13)"></rect><rect x="4" y="10" width="20" height="16" rx="2.5" fill="#FFF5E3" transform="rotate(-5 14 18)"></rect><path d="M8.5 16.5h11M8.5 20h7" stroke="#842D40" stroke-width="2" stroke-linecap="round" transform="rotate(-5 14 18)"></path></svg>
+    <span style="font-family: 'Lora', Georgia, serif; font-weight: 600; font-size: 22px;">Layar Ucapan</span>
+  </div>
+
+  <form style="width: 100%; max-width: 480px; box-sizing: border-box; padding: 32px; border-radius: 14px; background: #FFF5E3; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3); display: flex; flex-direction: column; gap: 22px;">
+    <div style="display: flex; flex-direction: column; gap: 6px;">
+      <h1 style="margin: 0; font-family: 'Lora', Georgia, serif; font-weight: 600; font-size: 30px; line-height: 1.2;">Masuk sebagai moderator</h1>
+      <p style="margin: 0; font-size: 15px; line-height: 1.5; color: #4B5A53;">Pakai kode event dan PIN yang diberikan panitia. Tidak perlu akun.</p>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 6px;">
+      <label for="mm-kode" style="font-size: 15px; font-weight: 600;">Kode event</label>
+      <input id="mm-kode" type="text" value="NATAL26" autocomplete="off" style="min-height: 52px; padding: 0 14px; border: 1.5px solid #8A7F63; border-radius: 8px; background: #FFFDF8; font-family: 'DM Sans', system-ui, sans-serif; font-size: 18px; font-weight: 700; letter-spacing: 0.08em; color: #1B2A25;">
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 14px; padding: 12px; border-radius: 10px; background: #FFFDF8; border: 1px solid #E2D2AE;">
+      <div aria-hidden="true" style="position: relative; flex-shrink: 0; width: 84px; height: 48px; border-radius: 6px; background: #123B32; overflow: hidden;"><div style="position: absolute; left: 22px; top: 10px; width: 40px; height: 26px; border-radius: 2px; background: #FFF5E3; transform: rotate(-3deg);"></div></div>
+      <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+        <b style="font-size: 16px;">Natal Bethany 2026</b>
+        <span style="font-size: 14px; color: #4B5A53;">Kamis, 24 Des 2026 · Langsung</span>
+      </div>
+    </div>
+
+    <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px;">
+      <legend style="padding: 0; margin-bottom: 8px; font-size: 15px; font-weight: 600;">PIN 6 angka</legend>
+      <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;">
+        <input type="password" inputmode="numeric" maxlength="1" value="1" aria-label="Angka PIN ke-1" style="min-width: 0; height: 56px; border: 1.5px solid #842D40; border-radius: 8px; background: #FFFDF8; text-align: center; font-family: 'DM Sans', system-ui, sans-serif; font-size: 22px; color: #1B2A25;">
+        <input type="password" inputmode="numeric" maxlength="1" value="2" aria-label="Angka PIN ke-2" style="min-width: 0; height: 56px; border: 1.5px solid #842D40; border-radius: 8px; background: #FFFDF8; text-align: center; font-family: 'DM Sans', system-ui, sans-serif; font-size: 22px; color: #1B2A25;">
+        <input type="password" inputmode="numeric" maxlength="1" value="2" aria-label="Angka PIN ke-3" style="min-width: 0; height: 56px; border: 1.5px solid #842D40; border-radius: 8px; background: #FFFDF8; text-align: center; font-family: 'DM Sans', system-ui, sans-serif; font-size: 22px; color: #1B2A25;">
+        <input type="password" inputmode="numeric" maxlength="1" value="5" aria-label="Angka PIN ke-4" style="min-width: 0; height: 56px; border: 1.5px solid #842D40; border-radius: 8px; background: #FFFDF8; text-align: center; font-family: 'DM Sans', system-ui, sans-serif; font-size: 22px; color: #1B2A25;">
+        <input type="password" inputmode="numeric" maxlength="1" value="" aria-label="Angka PIN ke-5" style="min-width: 0; height: 56px; border: 2.5px solid #123B32; border-radius: 8px; background: #FFFFFF; text-align: center; font-family: 'DM Sans', system-ui, sans-serif; font-size: 22px; color: #1B2A25;">
+        <input type="password" inputmode="numeric" maxlength="1" value="" aria-label="Angka PIN ke-6" style="min-width: 0; height: 56px; border: 1.5px solid #8A7F63; border-radius: 8px; background: #FFFDF8; text-align: center; font-family: 'DM Sans', system-ui, sans-serif; font-size: 22px; color: #1B2A25;">
+      </div>
+      <span style="font-size: 13px; line-height: 1.5; color: #4B5A53;">Setelah 5 kali salah, coba lagi 5 menit kemudian.</span>
+    </fieldset>
+
+    <button type="button" style="min-height: 52px; border: 0; border-radius: 8px; background: #842D40; color: #FFF5E3; font-family: 'DM Sans', system-ui, sans-serif; font-size: 17px; font-weight: 600; cursor: pointer;">Masuk ke moderasi</button>
+    <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #4B5A53; text-align: center;">Tidak punya PIN? Minta ke panitia yang membuat event.</p>
+  </form>
+
+  <p style="margin: 0; max-width: 480px; font-size: 14px; line-height: 1.5; color: #E9DFC9; text-align: center;">Setelah masuk, nama moderatormu tercatat di riwayat keputusan. Sesi berakhir otomatis saat event selesai.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

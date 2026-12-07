@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Buat event baru</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&amp;family=Lora:wght@600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#842D40}a:hover{color:#5E1F2D}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F6F1E7; font-family: 'DM Sans', system-ui, sans-serif; color: #1B2A25;">
+  <header style="background: #123B32; color: #FFF5E3;">
+    <div style="max-width: 1240px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px;">
+      <a href="MVP2-Dashboard.dc.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #FFF5E3;">
+        <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="5" width="20" height="16" rx="2.5" fill="#D6B779" transform="rotate(8 17 13)"></rect><rect x="4" y="10" width="20" height="16" rx="2.5" fill="#FFF5E3" transform="rotate(-5 14 18)"></rect><path d="M8.5 16.5h11M8.5 20h7" stroke="#842D40" stroke-width="2" stroke-linecap="round" transform="rotate(-5 14 18)"></path></svg>
+        <span style="font-family: 'Lora', Georgia, serif; font-weight: 600; font-size: 20px;">Layar Ucapan</span>
+      </a>
+      <a href="MVP2-Dashboard.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 6px; color: #E9DFC9; text-decoration: none; font-size: 15px; font-weight: 500;">Batal, kembali ke dasbor</a>
+    </div>
+  </header>
+
+  <main style="max-width: 1240px; margin: 0 auto; padding: 28px 24px 56px; display: flex; flex-direction: column; gap: 24px;">
+    <ol aria-label="Langkah membuat event" style="margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px;">
+      <li aria-current="step" style="display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: #123B32; color: #FFF5E3; font-size: 14px; font-weight: 600;"><span style="width: 22px; height: 22px; border-radius: 50%; background: #D6B779; color: #123B32; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700;">1</span>Dasar &amp; jenis acara</li>
+      <li style="display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: #FFFDF8; border: 1px solid #E2D8C3; color: #55625C; font-size: 14px; font-weight: 600;"><span style="width: 22px; height: 22px; border-radius: 50%; background: #EFE7D6; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700;">2</span>Tampilan</li>
+      <li style="display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: #FFFDF8; border: 1px solid #E2D8C3; color: #55625C; font-size: 14px; font-weight: 600;"><span style="width: 22px; height: 22px; border-radius: 50%; background: #EFE7D6; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700;">3</span>Fitur &amp; moderator</li>
+      <li style="display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: #FFFDF8; border: 1px solid #E2D8C3; color: #55625C; font-size: 14px; font-weight: 600;"><span style="width: 22px; height: 22px; border-radius: 50%; background: #EFE7D6; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700;">4</span>Bagikan</li>
+    </ol>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start;">
+      <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 24px;">
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <h1 style="margin: 0; font-family: 'Lora', Georgia, serif; font-weight: 600; font-size: 32px; line-height: 1.2;">Buat event baru</h1>
+          <p style="margin: 0; font-size: 16px; line-height: 1.5; color: #55625C;">Isi yang penting dulu. Tampilan, fitur, dan moderator bisa diubah kapan saja sebelum acara.</p>
+        </div>
+
+        <section aria-labelledby="dasar" style="display: flex; flex-direction: column; gap: 18px; padding: 24px; background: #FFFDF8; border: 1px solid #E2D8C3; border-radius: 12px;">
+          <h2 id="dasar" style="margin: 0; font-size: 18px; font-weight: 700;">Dasar</h2>
+          <div style="display: flex; flex-direction: column; gap: 6px;">
+            <label for="nama-event" style="font-size: 15px; font-weight: 600;">Nama event</label>
+            <input id="nama-event" type="text" value="Natal Pemuda 2026" style="min-height: 48px; padding: 0 14px; border: 1.5px solid #8A7F63; border-radius: 8px; background: #FFFFFF; font-family: 'DM Sans', system-ui, sans-serif; font-size: 16px; color: #1B2A25;">
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px;">
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+              <label for="tgl" style="font-size: 15px; font-weight: 600;">Tanggal</label>
+              <input id="tgl" type="text" value="Sabtu, 19 Des 2026" style="min-height: 48px; padding: 0 14px; border: 1.5px solid #8A7F63; border-radius: 8px; background: #FFFFFF; font-family: 'DM Sans', system-ui, sans-serif; font-size: 16px; color: #1B2A25;">
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+              <label for="mulai" style="font-size: 15px; font-weight: 600;">Mulai menerima ucapan</label>
+              <input id="mulai" type="text" value="17.30" style="min-height: 48px; padding: 0 14px; border: 1.5px solid #8A7F63; border-radius: 8px; background: #FFFFFF; font-family: 'DM Sans', system-ui, sans-serif; font-size: 16px; color: #1B2A25;">
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+              <label for="selesai" style="font-size: 15px; font-weight: 600;">Selesai otomatis</label>
+              <input id="selesai" type="text" value="22.00" style="min-height: 48px; padding: 0 14px; border: 1.5px solid #8A7F63; border-radius: 8px; background: #FFFFFF; font-family: 'DM Sans', system-ui, sans-serif; font-size: 16px; color: #1B2A25;">
+            </div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px;">
+            <label for="kode" style="font-size: 15px; font-weight: 600;">Kode event</label>
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
+              <span style="font-size: 16px; color: #55625C;">[domain]/k/</span>
+              <input id="kode" type="text" value="PEMUDA26" aria-describedby="kode-info" style="flex: 1 1 200px; min-height: 48px; padding: 0 14px; border: 1.5px solid #8A7F63; border-radius: 8px; background: #FFFFFF; font-family: 'DM Sans', system-ui, sans-serif; font-size: 16px; font-weight: 700; letter-spacing: 0.06em; color: #1B2A25;">
+            </div>
+            <span id="kode-info" style="display: flex; align-items: center; gap: 6px; font-size: 14px; color: #24614B;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"></path></svg>Tersedia. Dipakai tamu dan moderator, huruf dan angka saja.</span>
+          </div>
+        </section>
+
+        <section aria-labelledby="jenis" style="display: flex; flex-direction: column; gap: 16px; padding: 24px; background: #FFFDF8; border: 1px solid #E2D8C3; border-radius: 12px;">
+          <div style="display: flex; flex-direction: column; gap: 4px;">
+            <h2 id="jenis" style="margin: 0; font-size: 18px; font-weight: 700;">Jenis acara</h2>
+            <p style="margin: 0; font-size: 15px; color: #55625C;">Menentukan tema awal: warna, ornamen, teks layar, dan paket efek. Semua bisa diubah di Studio tampilan.</p>
+          </div>
+          <div role="radiogroup" aria-label="Jenis acara" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px;">
+            <sc-for list="{{temas}}" as="t" hint-placeholder-count="4">
+              <button type="button" role="radio" aria-checked="{{t.checked}}" onClick="{{t.onClick}}" style="{{t.tileStyle}}">
+                <div style="{{t.thumbStyle}}">
+                  <div style="{{t.cardStyle}}"></div>
+                  <svg style="position: absolute; left: 10px; top: 10px;" width="28" height="28" viewBox="0 0 48 48" aria-hidden="true"><path d="{{t.p1}}" fill="{{t.f1}}"></path><path d="{{t.p2}}" fill="{{t.f2}}"></path></svg>
+                </div>
+                <span style="display: flex; flex-direction: column; gap: 4px; padding: 12px 14px 14px; text-align: left;">
+                  <span style="font-size: 16px; font-weight: 700; color: #1B2A25;">{{t.label}}</span>
+                  <span style="font-size: 13px; line-height: 1.45; color: #55625C;">Efek: {{t.efek}}</span>
+                </span>
+              </button>
+            </sc-for>
+          </div>
+          <a href="#salin" style="align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 600;">Atau salin pengaturan dari event lama</a>
+        </section>
+      </div>
+
+      <aside aria-labelledby="bawaan" style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 14px; padding: 22px; background: #FFF5E3; border: 1px solid #E2D2AE; border-radius: 12px;">
+        <h2 id="bawaan" style="margin: 0; font-size: 17px; font-weight: 700;">Pengaturan awal</h2>
+        <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #4B4636;">Sama dengan cara kerja Salam Natal (MVP 1). Ubah di langkah Fitur bila perlu.</p>
+        <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 1.45;">
+          <li style="display: flex; justify-content: space-between; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid #E8DABB;"><span>Nama · Ucapan</span><b>40 · 100 karakter</b></li>
+          <li style="display: flex; justify-content: space-between; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid #E8DABB;"><span>Selfie</span><b>Nyala, wajib moderasi</b></li>
+          <li style="display: flex; justify-content: space-between; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid #E8DABB;"><span>Ucapan tanpa foto</span><b>Langsung tampil</b></li>
+          <li style="display: flex; justify-content: space-between; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid #E8DABB;"><span>Efek ramaikan layar</span><b>5 efek, jeda 3 detik</b></li>
+          <li style="display: flex; justify-content: space-between; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid #E8DABB;"><span>Mode tenang</span><b>Tersedia di moderasi</b></li>
+          <li style="display: flex; justify-content: space-between; gap: 12px;"><span>Moderator</span><b>Belum ada</b></li>
+        </ul>
+        <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #5A4A2A;">Membuat event tidak memakai kuota. Kuota baru terpakai saat event pertama kali menerima ucapan.</p>
+      </aside>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; padding-top: 8px; border-top: 1px solid #E2D8C3;">
+      <a href="MVP2-Dashboard.dc.html" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; border-radius: 8px; border: 1.5px solid #8A7F63; color: #1B2A25; text-decoration: none; font-size: 16px; font-weight: 600;">Simpan sebagai draf</a>
+      <a href="MVP2-Studio.dc.html" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 8px; background: #842D40; color: #FFF5E3; text-decoration: none; font-size: 16px; font-weight: 600;">Lanjut ke tampilan</a>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tema: 'natal' };
+  }
+  renderVals() {
+    const STAR = 'M24 4 L28.5 18 L43 18 L31.5 27 L36 42 L24 33 L12 42 L16.5 27 L5 18 L19.5 18 Z';
+    const list = [
+      { id: 'natal', label: 'Natal', bg: '#123B32', paper: '#FFF5E3', efek: 'Confetti, Hujan bintang, Lonceng, Kembang api, Lilin', p1: STAR, f1: '#D6B779', p2: 'M0 0', f2: 'none' },
+      { id: 'lebaran', label: 'Lebaran', bg: '#0E3B43', paper: '#FBF3E4', efek: 'Ketupat, Bulan sabit, Bedug, Kembang api, Lentera', p1: 'M24 4 L44 24 L24 44 L4 24 Z', f1: '#2F7A4F', p2: 'M9 19 L29 39 L33 35 L13 15 Z M19 9 L39 29 L35 33 L15 13 Z', f2: '#E3C96B' },
+      { id: 'imlek', label: 'Imlek', bg: '#8E1B1F', paper: '#FFF1DC', efek: 'Barongsai, Angpao, Lampion, Petasan, Bunga mei', p1: 'M24 10c10 0 16 6 16 14s-6 14-16 14S8 32 8 24s6-14 16-14z', f1: '#E8473F', p2: 'M18 6h12v4H18z M18 38h12v4H18z M23 42h2v5h-2z', f2: '#E7B85A' },
+      { id: 'pernikahan', label: 'Pernikahan', bg: '#3B2433', paper: '#FFF7F2', efek: 'Kelopak bunga, Hati, Cincin, Confetti, Lampu gantung', p1: 'M24 42C10 32 4 25 4 16a10 10 0 0 1 20-2a10 10 0 0 1 20 2c0 9-6 16-20 26z', f1: '#E2557A', p2: 'M0 0', f2: 'none' },
+      { id: 'ulangtahun', label: 'Ulang tahun', bg: '#23305E', paper: '#FFFFFF', efek: 'Balon, Kue, Topi pesta, Confetti, Kado', p1: 'M24 6 L38 42 H10 Z', f1: '#7C6CF0', p2: 'M17 23h14l2 5H15z M13 33h22l2 5H11z', f2: '#F2C14E' },
+      { id: 'wisuda', label: 'Wisuda', bg: '#1C2B4A', paper: '#FFFDF6', efek: 'Toga terbang, Gulungan ijazah, Bintang, Medali, Confetti', p1: 'M24 8 L46 18 L24 28 L2 18 Z', f1: '#E8EEF6', p2: 'M40 19h2v14h-2z M39 33h4v5h-4z', f2: '#F2C14E' },
+      { id: 'paskah', label: 'Paskah', bg: '#2E3B5C', paper: '#FFF8EC', efek: 'Fajar Paskah, Bunga lili, Merpati, Telur Paskah, Lilin', p1: 'M8 36a16 16 0 0 1 32 0z', f1: '#F2B84B', p2: 'M23 6h2v9h-2z M2 36h44v4H2z', f2: '#F2B84B' },
+      { id: 'ramadan', label: 'Ramadan', bg: '#14213D', paper: '#FDF6E3', efek: 'Bulan sabit, Lentera, Kurma, Bintang, Bedug', p1: 'M30 6A18 18 0 1 0 30 42A20 20 0 0 1 30 6Z', f1: '#E9C46A', p2: 'M0 0', f2: 'none' },
+      { id: 'tahunbaru', label: 'Tahun Baru', bg: '#0D0D1A', paper: '#FFFFFF', efek: 'Kembang api, Jam tengah malam, Terompet, Confetti, Bintang', p1: 'M24 4l2 8-2 2-2-2z M24 44l-2-8 2-2 2 2z M4 24l8-2 2 2-2 2z M44 24l-8 2-2-2 2-2z M10 10l7 4v3h-3z M38 38l-7-4v-3h3z M38 10l-4 7h-3v-3z M10 38l4-7h3v3z', f1: '#F2C14E', p2: 'M0 0', f2: 'none' },
+      { id: 'kantor', label: 'Gathering kantor', bg: '#162A3A', paper: '#FFFFFF', efek: 'Jempol, Bintang, Confetti, Trofi, Roket', p1: 'M14 6h20v10a10 10 0 0 1-20 0z', f1: '#F2C14E', p2: 'M21 26h6v8h-6z M15 34h18v6H15z', f2: '#C9A866' },
+      { id: 'umum', label: 'Umum', bg: '#1E2430', paper: '#FFFFFF', efek: 'Confetti, Balon, Hati, Kembang api, Bintang. Untuk acara lain', p1: 'M24 4c8 0 13 6 13 13 0 9-8 15-13 17-5-2-13-8-13-17 0-7 5-13 13-13z', f1: '#E07A5F', p2: 'M23 34h2v12h-2z', f2: '#C9CED6' }
+    ];
+    return {
+      temas: list.map((t) => {
+        const on = this.state.tema === t.id;
+        return {
+          ...t,
+          checked: on ? 'true' : 'false',
+          tileStyle: `display: flex; flex-direction: column; padding: 0; border: ${on ? '2.5px solid #842D40' : '1.5px solid #D8CDB6'}; border-radius: 12px; background: #FFFFFF; overflow: hidden; cursor: pointer; font-family: 'DM Sans', system-ui, sans-serif; box-shadow: ${on ? '0 0 0 3px rgba(132,45,64,0.15)' : 'none'};`,
+          thumbStyle: `position: relative; height: 104px; background: ${t.bg}; overflow: hidden;`,
+          cardStyle: `position: absolute; left: 50%; top: 24px; width: 112px; height: 62px; margin-left: -56px; background: ${t.paper}; border-radius: 3px; transform: rotate(-2deg); box-shadow: 0 6px 14px rgba(0,0,0,0.3);`,
+          onClick: () => this.setState({ tema: t.id })
+        };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>
