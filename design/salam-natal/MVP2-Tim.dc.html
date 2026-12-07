@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Tim dan akses event</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&amp;family=Lora:wght@600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#842D40}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F6F1E7; font-family: 'DM Sans', system-ui, sans-serif; color: #1B2A25;">
+  <header style="background: #123B32; color: #FFF5E3;">
+    <div style="max-width: 1240px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px;">
+      <div style="display: flex; align-items: center; gap: 28px; flex-wrap: wrap;">
+        <a href="MVP2-Dashboard.dc.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #FFF5E3;">
+          <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="5" width="20" height="16" rx="2.5" fill="#D6B779" transform="rotate(8 17 13)"></rect><rect x="4" y="10" width="20" height="16" rx="2.5" fill="#FFF5E3" transform="rotate(-5 14 18)"></rect><path d="M8.5 16.5h11M8.5 20h7" stroke="#842D40" stroke-width="2" stroke-linecap="round" transform="rotate(-5 14 18)"></path></svg>
+          <span style="font-family: 'Lora', Georgia, serif; font-weight: 600; font-size: 20px;">Layar Ucapan</span>
+        </a>
+        <nav aria-label="Menu utama" style="display: flex; gap: 4px; flex-wrap: wrap;">
+          <a href="MVP2-Dashboard.dc.html" aria-current="page" style="padding: 10px 14px; border-radius: 6px; background: rgba(255, 245, 227, 0.12); color: #FFF5E3; text-decoration: none; font-size: 15px; font-weight: 600;">Event</a>
+          <a href="MVP2-Paket.dc.html" style="padding: 10px 14px; border-radius: 6px; color: #E9DFC9; text-decoration: none; font-size: 15px; font-weight: 500;">Paket &amp; tagihan</a>
+          <a href="#bantuan" style="padding: 10px 14px; border-radius: 6px; color: #E9DFC9; text-decoration: none; font-size: 15px; font-weight: 500;">Bantuan</a>
+        </nav>
+      </div>
+      <span aria-hidden="true" style="width: 36px; height: 36px; border-radius: 50%; background: #D6B779; color: #123B32; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px;">PB</span>
+    </div>
+  </header>
+
+  <main style="max-width: 1240px; margin: 0 auto; padding: 28px 24px 48px; display: flex; flex-direction: column; gap: 22px;">
+    <div style="display: flex; flex-direction: column; gap: 6px;">
+      <span style="font-size: 14px; color: #55625C;"><a href="MVP2-Dashboard.dc.html">Event</a> / Natal Bethany 2026</span>
+      <h1 style="margin: 0; font-family: 'Lora', Georgia, serif; font-weight: 600; font-size: 30px; line-height: 1.2;">Tim &amp; akses</h1>
+      <p style="margin: 0; max-width: 720px; font-size: 15px; line-height: 1.55; color: #55625C;">Panitia masuk dengan akun mereka sendiri, jadi pemilik tidak perlu berbagi kata sandi. Moderator cukup kode event dan PIN.</p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(520px, 100%), 1fr)); gap: 22px; align-items: start;">
+      <div style="display: flex; flex-direction: column; gap: 22px;">
+        <section aria-labelledby="tm-anggota" style="display: flex; flex-direction: column; padding: 8px 20px 12px; background: #FFFDF8; border: 1px solid #E2D8C3; border-radius: 12px;">
+          <h2 id="tm-anggota" style="margin: 12px 0 8px; font-size: 18px; font-weight: 700;">Panitia</h2>
+          <sc-for list="{{anggota}}" as="a" hint-placeholder-count="3">
+            <div style="display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid #EDE5D3;">
+              <span style="{{a.avatar}}">{{a.inisial}}</span>
+              <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px;">
+                <span style="font-size: 15px; font-weight: 700;">{{a.nama}}</span>
+                <span style="font-size: 13px; color: #55625C;">{{a.ket}}</span>
+              </div>
+              <span style="{{a.chip}}">{{a.peran}}</span>
+              <sc-if value="{{a.bisaHapus}}" hint-placeholder-val="{{ true }}"><button type="button" style="min-height: 40px; padding: 0 10px; border: 0; background: none; color: #842D40; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer;">{{a.aksi}}</button></sc-if>
+            </div>
+          </sc-for>
+        </section>
+
+        <section aria-labelledby="tm-undang" style="display: flex; flex-direction: column; gap: 14px; padding: 20px; background: #FFFDF8; border: 1px solid #E2D8C3; border-radius: 12px;">
+          <h2 id="tm-undang" style="margin: 0; font-size: 18px; font-weight: 700;">Undang panitia</h2>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end;">
+            <label style="flex: 1; min-width: 220px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600;">Email
+              <input type="email" placeholder="nama@contoh.com" style="min-height: 46px; padding: 0 12px; border: 1.5px solid #C9BDA3; border-radius: 8px; background: #FFF; font-family: inherit; font-size: 16px; color: #1B2A25;">
+            </label>
+            <button type="button" style="min-height: 46px; padding: 0 20px; border: 0; border-radius: 8px; background: #842D40; color: #FFF5E3; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer;">Kirim undangan</button>
+          </div>
+          <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #55625C;">Undangan berlaku 7 hari. Panitia hanya bisa mengakses event ini, bukan event lain milikmu. Paket Per Event: maks. 3 panitia.</p>
+        </section>
+
+        <p style="margin: 0; padding: 14px 16px; border-radius: 10px; background: #EFE7D6; font-size: 14px; line-height: 1.5; color: #55625C;">Moderator diatur di tab <a href="MVP2-Fitur.dc.html">Fitur</a> dengan nama dan PIN masing-masing. Panitia boleh menambah atau mencabut moderator.</p>
+      </div>
+
+      <section aria-labelledby="tm-hak" style="display: flex; flex-direction: column; gap: 12px; padding: 20px; background: #FFFDF8; border: 1px solid #E2D8C3; border-radius: 12px;">
+        <h2 id="tm-hak" style="margin: 0; font-size: 18px; font-weight: 700;">Siapa boleh apa</h2>
+        <div style="overflow-x: auto;">
+          <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+            <thead>
+              <tr>
+                <th scope="col" style="text-align: left; padding: 10px 8px 10px 0; border-bottom: 2px solid #E2D8C3; font-weight: 700;">Tindakan</th>
+                <th scope="col" style="width: 84px; padding: 10px 4px; border-bottom: 2px solid #E2D8C3; font-weight: 700;">Pemilik</th>
+                <th scope="col" style="width: 84px; padding: 10px 4px; border-bottom: 2px solid #E2D8C3; font-weight: 700;">Panitia</th>
+                <th scope="col" style="width: 84px; padding: 10px 4px; border-bottom: 2px solid #E2D8C3; font-weight: 700;">Moderator</th>
+              </tr>
+            </thead>
+            <tbody>
+              <sc-for list="{{hak}}" as="h" hint-placeholder-count="9">
+                <tr>
+                  <th scope="row" style="text-align: left; padding: 10px 8px 10px 0; border-bottom: 1px solid #EDE5D3; font-weight: 500; line-height: 1.4;">{{h.label}}</th>
+                  <td style="text-align: center; padding: 10px 4px; border-bottom: 1px solid #EDE5D3;"><span style="{{h.s1}}">{{h.t1}}</span></td>
+                  <td style="text-align: center; padding: 10px 4px; border-bottom: 1px solid #EDE5D3;"><span style="{{h.s2}}">{{h.t2}}</span></td>
+                  <td style="text-align: center; padding: 10px 4px; border-bottom: 1px solid #EDE5D3;"><span style="{{h.s3}}">{{h.t3}}</span></td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+        <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #55625C;">"Sesuai izin" mengikuti pengaturan per moderator di tab Fitur, misalnya boleh moderasi tapi tidak boleh mode tenang.</p>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const av = (bg, fg) => `flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; background: ${bg}; color: ${fg}; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700;`;
+    const chip = (bg, fg) => `flex-shrink: 0; padding: 4px 10px; border-radius: 999px; background: ${bg}; color: ${fg}; font-size: 13px; font-weight: 700;`;
+    const Y = 'display: inline-block; padding: 3px 8px; border-radius: 6px; background: #DDEFE5; color: #1D5A43; font-weight: 700;';
+    const N = 'display: inline-block; padding: 3px 8px; color: #8A8F8B;';
+    const P = 'display: inline-block; padding: 3px 8px; border-radius: 6px; background: #FBF0D2; color: #6B4E0E; font-weight: 600; font-size: 13px;';
+    const cell = (v) => v === 'y' ? ['Ya', Y] : v === 'p' ? ['Sesuai izin', P] : ['Tidak', N];
+    const row = (label, a, b, c) => { const [t1, s1] = cell(a), [t2, s2] = cell(b), [t3, s3] = cell(c); return { label, t1, s1, t2, s2, t3, s3 }; };
+    return {
+      anggota: [
+        { nama: 'Pdt. Benyamin', inisial: 'PB', ket: 'Pemilik · membayar paket', peran: 'Pemilik', avatar: av('#D6B779', '#123B32'), chip: chip('#123B32', '#FFF5E3'), bisaHapus: false, aksi: '' },
+        { nama: 'Maria Tambunan', inisial: 'MT', ket: 'Bergabung 2 Des · terakhir mengubah tampilan kemarin', peran: 'Panitia', avatar: av('#E3D3E8', '#4E2A5A'), chip: chip('#F1E7D3', '#5A4520'), bisaHapus: true, aksi: 'Cabut' },
+        { nama: 'kevin.s@contoh.com', inisial: 'KS', ket: 'Undangan terkirim 5 Des · belum diterima', peran: 'Diundang', avatar: av('#E6E2D8', '#55625C'), chip: chip('#FFFDF8; border: 1px dashed #C9BDA3', '#55625C'), bisaHapus: true, aksi: 'Batalkan' }
+      ],
+      hak: [
+        row('Mengubah tampilan, tema, latar, efek', 'y', 'y', 'n'),
+        row('Mengubah fitur (selfie, filter kata, batas)', 'y', 'y', 'n'),
+        row('Menambah dan mencabut moderator', 'y', 'y', 'n'),
+        row('Moderasi ucapan', 'y', 'y', 'p'),
+        row('Mode tenang', 'y', 'y', 'p'),
+        row('Melihat status layar', 'y', 'y', 'y'),
+        row('Mengunduh rekap dan foto', 'y', 'y', 'n'),
+        row('Mengundang panitia lain', 'y', 'n', 'n'),
+        row('Membeli paket, tagihan, menghapus event', 'y', 'n', 'n')
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

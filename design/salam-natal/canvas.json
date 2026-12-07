@@ -1,28 +1,486 @@
 {
   "v": 3,
-  "createdOnFiles": {"v": 1, "at": "2026-11-23T10:00:00Z"},
-  "title": "Salam Natal",
-  "launch": {"view": "canvas"},
-  "pages": [],
+  "attachments": {},
   "boards": {
-    "Main.dc.html": {"x": 0, "y": 0, "w": 390, "h": 844, "title": "/kirim · Formulir (interaktif)", "is_interactive": true},
-    "Kirim-Mengirim.dc.html": {"x": 470, "y": 0, "w": 390, "h": 844, "title": "/kirim · Mengirim…"},
-    "Kirim-Terkirim.dc.html": {"x": 940, "y": 0, "w": 390, "h": 844, "title": "/kirim · Terkirim"},
-    "Kirim-Gagal.dc.html": {"x": 1410, "y": 0, "w": 390, "h": 844, "title": "/kirim · Gagal, coba lagi"},
-    "Kirim-Efek.dc.html": {"x": 1880, "y": 0, "w": 390, "h": 844, "title": "/kirim · Efek terkirim"},
-    "Wall.dc.html": {"x": 0, "y": 1244, "w": 1920, "h": 1080, "title": "/wall · Giliran kartu (interaktif)", "is_interactive": true},
-    "Wall-Kosong.dc.html": {"x": 2000, "y": 1244, "w": 1920, "h": 1080, "title": "/wall · Belum ada pesan"},
-    "Wall-Batas.dc.html": {"x": 4000, "y": 1244, "w": 1920, "h": 1080, "title": "/wall · Uji batas 100 / 40 karakter"},
-    "Wall-Efek.dc.html": {"x": 6000, "y": 1244, "w": 1920, "h": 1080, "title": "/wall · Efek sedang tampil (bingkai diam)"}
+    "Kirim-Efek.dc.html": {
+      "h": 844,
+      "title": "/kirim · Efek terkirim",
+      "w": 390,
+      "x": 1880,
+      "y": 0
+    },
+    "Kirim-Gagal.dc.html": {
+      "h": 844,
+      "title": "/kirim · Gagal, coba lagi",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "Kirim-Mengirim.dc.html": {
+      "h": 844,
+      "title": "/kirim · Mengirim…",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "Kirim-Terkirim.dc.html": {
+      "h": 844,
+      "title": "/kirim · Terkirim",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "Main.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "/kirim · Formulir (interaktif)",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "Wall-Batas.dc.html": {
+      "h": 1080,
+      "title": "/wall · Uji batas 100 / 40 karakter",
+      "w": 1920,
+      "x": 4000,
+      "y": 1244
+    },
+    "Wall-Efek.dc.html": {
+      "h": 1080,
+      "title": "/wall · Efek sedang tampil (bingkai diam)",
+      "w": 1920,
+      "x": 6000,
+      "y": 1244
+    },
+    "Wall-Kosong.dc.html": {
+      "h": 1080,
+      "title": "/wall · Belum ada pesan",
+      "w": 1920,
+      "x": 2000,
+      "y": 1244
+    },
+    "Wall.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "title": "/wall · Giliran kartu (interaktif)",
+      "w": 1920,
+      "x": 0,
+      "y": 1244
+    },
+    "Kirim-Selfie.dc.html": {
+      "h": 960,
+      "is_interactive": true,
+      "title": "/kirim · Selfie opsional (interaktif)",
+      "w": 390,
+      "x": 0,
+      "y": 3800
+    },
+    "Kirim-Selfie-Mengunggah.dc.html": {
+      "h": 960,
+      "title": "/kirim · Foto sedang diunggah",
+      "w": 390,
+      "x": 470,
+      "y": 3800
+    },
+    "Kirim-Selfie-Pratinjau.dc.html": {
+      "h": 960,
+      "title": "/kirim · Selfie terpasang",
+      "w": 390,
+      "x": 940,
+      "y": 3800
+    },
+    "Kirim-Selfie-GagalFoto.dc.html": {
+      "h": 960,
+      "title": "/kirim · Foto gagal diunggah",
+      "w": 390,
+      "x": 1410,
+      "y": 3800
+    },
+    "Kirim-Selfie-Terkirim.dc.html": {
+      "h": 960,
+      "title": "/kirim · Terkirim, menunggu moderasi",
+      "w": 390,
+      "x": 1880,
+      "y": 3800
+    },
+    "Moderasi.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "title": "/moderasi · Tim multimedia (interaktif)",
+      "w": 1280,
+      "x": 2350,
+      "y": 3800
+    },
+    "Alur-Selfie.dc.html": {
+      "h": 1140,
+      "title": "Alur selfie",
+      "w": 2712,
+      "x": 0,
+      "y": 5160
+    },
+    "Wall-Foto.dc.html": {
+      "h": 1080,
+      "title": "/wall · Kartu dengan selfie",
+      "w": 1920,
+      "x": 2792,
+      "y": 5160
+    },
+    "MVP2-Alur.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 2400,
+      "h": 1080,
+      "title": "Peta produk: akun, event, peran",
+      "page": "mvp2"
+    },
+    "MVP2-Dashboard.dc.html": {
+      "x": 0,
+      "y": 1480,
+      "w": 1440,
+      "h": 1000,
+      "title": "/dasbor · Daftar event",
+      "page": "mvp2",
+      "expand": "fill"
+    },
+    "MVP2-BuatEvent.dc.html": {
+      "x": 1520,
+      "y": 1480,
+      "w": 1440,
+      "h": 1000,
+      "title": "/dasbor/baru · Buat event",
+      "page": "mvp2",
+      "expand": "fill"
+    },
+    "MVP2-Paket.dc.html": {
+      "x": 3040,
+      "y": 1480,
+      "w": 1440,
+      "h": 1000,
+      "title": "/paket · Pilihan paket",
+      "page": "mvp2",
+      "expand": "fill"
+    },
+    "MVP2-Studio.dc.html": {
+      "x": 0,
+      "y": 2880,
+      "w": 1440,
+      "h": 980,
+      "title": "/event/NATAL26/tampilan · Studio (interaktif)",
+      "page": "mvp2",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "MVP2-Wall-Lebaran.dc.html": {
+      "x": 1520,
+      "y": 2880,
+      "w": 1920,
+      "h": 1080,
+      "title": "/w/LEBARAN · Tema Lebaran",
+      "page": "mvp2"
+    },
+    "MVP2-Wall-Imlek.dc.html": {
+      "x": 3520,
+      "y": 2880,
+      "w": 1920,
+      "h": 1080,
+      "title": "/w/IMLEK · Tema Imlek",
+      "page": "mvp2"
+    },
+    "MVP2-Fitur.dc.html": {
+      "x": 0,
+      "y": 4360,
+      "w": 1440,
+      "h": 1240,
+      "title": "/event/NATAL26/fitur · Fitur & moderator",
+      "page": "mvp2",
+      "expand": "fill"
+    },
+    "MVP2-ModeratorMasuk.dc.html": {
+      "x": 1520,
+      "y": 4360,
+      "w": 1280,
+      "h": 800,
+      "title": "/m · Moderator masuk",
+      "page": "mvp2",
+      "expand": "fill"
+    },
+    "MVP2-Kirim-Lebaran.dc.html": {
+      "x": 2880,
+      "y": 4360,
+      "w": 390,
+      "h": 844,
+      "title": "/k/LEBARAN · Tamu, tema Lebaran",
+      "page": "mvp2"
+    },
+    "MVP2-Kirim-Imlek.dc.html": {
+      "x": 3350,
+      "y": 4360,
+      "w": 390,
+      "h": 844,
+      "title": "/k/IMLEK · Tamu, tema Imlek",
+      "page": "mvp2"
+    },
+    "MVP2-TemaWall.dc.html": { "x": 0, "y": 6200, "w": 1920, "h": 1080, "title": "/w/RAKASINTA · Pernikahan", "page": "mvp2" },
+    "MVP2-Wall-UlangTahun.dc.html": { "x": 2000, "y": 6200, "w": 1920, "h": 1080, "title": "/w/NADIA17 · Ulang tahun", "page": "mvp2" },
+    "MVP2-Wall-Wisuda.dc.html": { "x": 4000, "y": 6200, "w": 1920, "h": 1080, "title": "/w/WISUDA27 · Wisuda", "page": "mvp2" },
+    "MVP2-Wall-Paskah.dc.html": { "x": 6000, "y": 6200, "w": 1920, "h": 1080, "title": "/w/PASKAH27 · Paskah", "page": "mvp2" },
+    "MVP2-Wall-Ramadan.dc.html": { "x": 0, "y": 7400, "w": 1920, "h": 1080, "title": "/w/BUKBER · Ramadan", "page": "mvp2" },
+    "MVP2-Wall-TahunBaru.dc.html": { "x": 2000, "y": 7400, "w": 1920, "h": 1080, "title": "/w/TAHUNBARU · Tahun Baru", "page": "mvp2" },
+    "MVP2-Wall-Kantor.dc.html": { "x": 4000, "y": 7400, "w": 1920, "h": 1080, "title": "/w/GATHERING · Gathering kantor", "page": "mvp2" },
+    "MVP2-TemaKirim.dc.html": { "x": 0, "y": 8900, "w": 390, "h": 844, "title": "/k · Pernikahan, setelah terkirim", "page": "mvp2" },
+    "MVP2-Kirim-UlangTahun.dc.html": { "x": 470, "y": 8900, "w": 390, "h": 844, "title": "/k · Ulang tahun, setelah terkirim", "page": "mvp2" },
+    "MVP2-Kirim-Wisuda.dc.html": { "x": 940, "y": 8900, "w": 390, "h": 844, "title": "/k · Wisuda, setelah terkirim", "page": "mvp2" },
+    "MVP2-Kirim-Paskah.dc.html": { "x": 1410, "y": 8900, "w": 390, "h": 844, "title": "/k · Paskah, setelah terkirim", "page": "mvp2" },
+    "MVP2-Kirim-Ramadan.dc.html": { "x": 1880, "y": 8900, "w": 390, "h": 844, "title": "/k · Ramadan, setelah terkirim", "page": "mvp2" },
+    "MVP2-Kirim-TahunBaru.dc.html": { "x": 2350, "y": 8900, "w": 390, "h": 844, "title": "/k · Tahun Baru, setelah terkirim", "page": "mvp2" },
+    "MVP2-Kirim-Kantor.dc.html": { "x": 2820, "y": 8900, "w": 390, "h": 844, "title": "/k · Gathering kantor, setelah terkirim", "page": "mvp2" },
+    "MVP2-Moderasi.dc.html": { "x": 0, "y": 10200, "w": 1440, "h": 1000, "title": "/m/NATAL26 · Moderasi multi-event", "page": "mvp2", "expand": "fill" },
+    "MVP2-StatusLayar.dc.html": { "x": 1520, "y": 10200, "w": 1440, "h": 1000, "title": "/event/NATAL26/langsung · Status layar", "page": "mvp2", "expand": "fill" },
+    "MVP2-Rekap.dc.html": { "x": 3040, "y": 10200, "w": 1440, "h": 1000, "title": "/event/RAKASINTA/rekap · Buku ucapan & unduhan", "page": "mvp2", "expand": "fill" },
+    "MVP2-Tim.dc.html": { "x": 4560, "y": 10200, "w": 1440, "h": 1000, "title": "/event/NATAL26/tim · Panitia & hak akses", "page": "mvp2", "expand": "fill" },
+    "MVP2-Bagikan.dc.html": { "x": 0, "y": 11600, "w": 1440, "h": 1000, "title": "/event/NATAL26/bagikan · QR & file siap cetak", "page": "mvp2", "expand": "fill" },
+    "MVP2-Latihan.dc.html": { "x": 1520, "y": 11600, "w": 1920, "h": 1080, "title": "/w/RAKASINTA · Mode latihan (gladi)", "page": "mvp2" }
   },
-  "order": ["Main.dc.html", "Kirim-Mengirim.dc.html", "Kirim-Terkirim.dc.html", "Kirim-Gagal.dc.html", "Kirim-Efek.dc.html", "Wall.dc.html", "Wall-Kosong.dc.html", "Wall-Batas.dc.html", "Wall-Efek.dc.html"],
+  "createdOnFiles": {
+    "at": "2026-11-23T10:00:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas",
+    "page": "mvp2"
+  },
+  "noteOrder": [
+    "t1",
+    "s3",
+    "s1",
+    "t2",
+    "s2",
+    "s4",
+    "t3",
+    "s5",
+    "t4",
+    "m2t1",
+    "m2s1",
+    "m2t2",
+    "m2s2",
+    "m2t3",
+    "m2t4",
+    "m2s3",
+    "m2s4",
+    "m2t5",
+    "m2t6",
+    "m2s5",
+    "m2t7",
+    "m2s6",
+    "m2s7"
+  ],
   "notes": {
-    "t1": {"x": 0, "y": -300, "text": "Halaman 1 · Kirim ucapan  /kirim", "kind": "title1", "maxW": 2270},
-    "s3": {"x": 2350, "y": 620, "w": 420, "size": "m", "fill": "orange", "text": "Efek “Ramaikan layar”\n• Muncul setelah ucapan terkirim: Confetti, Hujan bintang, Lonceng, Kembang api, Lilin.\n• Satu efek untuk setiap ucapan: ack ucapan membawa token sekali pakai, lalu socket.emit('efek', { token, tipe }). Server menolak token yang sudah dipakai.\n• Setelah dipilih, tombol terkunci dan tombol terpilih tetap berwarna merah anggur."},
-    "s1": {"x": 2350, "y": 0, "w": 420, "size": "m", "fill": "green", "text": "Formulir\n• Nama maks. 40 karakter, Ucapan maks. 100 karakter (maxlength + penghitung).\n• Saat ditekan, tombol menjadi “Mengirim…” dan terkunci agar tidak terkirim ganda.\n• “Terkirim” baru tampil setelah server mengonfirmasi (ack Socket.IO).\n• Jika gagal, isi formulir tetap ada dan tombol berubah menjadi “Coba lagi”.\n• Di artboard interaktif, nyalakan Tweak “simulasiGagal” untuk mencoba alur gagal."},
-    "t2": {"x": 0, "y": 944, "text": "Halaman 2 · Wallpanel LED  /wall", "kind": "title1", "maxW": 7920},
-    "s2": {"x": 0, "y": 2444, "w": 640, "size": "m", "fill": "green", "text": "Siklus kartu: tumpukan kartu\n• Kartu berikutnya sudah menunggu di belakang tumpukan (tepinya mengintip di bawah).\n• Diangkat 380 ms: kartu depan terangkat ke atas sambil sedikit miring.\n• Diselipkan 450 ms: kartu itu turun ke belakang tumpukan, sementara kartu berikutnya maju ke posisi depan yang sama.\n• Diam 5 detik penuh, dihitung setelah kartu baru tiba di depan. Latar tetap diam.\n• Kemiringan berganti kiri–kanan di setiap giliran: kartu depan ±1,3° (tetap mudah dibaca), kartu belakang dan dasar tumpukan ±2–3,6°, berlawanan arah supaya tepinya terlihat.\n• Reduced motion: kartu depan memudar, kartu berikutnya memudar masuk, tanpa gerak (Tweak “kurangiGerak”).\n\nAntrean\n• Pesan baru dari Socket.IO tampil setelah kartu aktif selesai, sesuai urutan diterima.\n• Setelah semua pesan baru tampil, perulangan koleksi dilanjutkan.\n• Jika baru ada satu ucapan, kartu tetap tampil sampai ucapan berikutnya datang.\n• Demo: dua pesan masuk bersamaan ±9 detik setelah dibuka, satu lagi ±40 detik."},
-    "s4": {"x": 720, "y": 2444, "w": 600, "size": "m", "fill": "orange", "text": "Efek di layar (socket.on('efek'))\n• Boneka bulat (ornamen) atau segitiga (cemara) muncul dari bawah, acak di sisi kiri atau kanan, di luar area kartu.\n• Naik 520 ms dengan pantulan → semburan 1,5 detik → label nama pengirim → turun lagi. Total ±4,4 detik.\n• Confetti: kertas warna-warni. Hujan bintang: bintang emas dan krem. Lonceng: boneka mengayun lonceng, lonceng kecil beterbangan. Kembang api: roket naik ±380 px lalu pecah jadi 18 percikan melingkar. Lilin: boneka memegang lilin yang berkedip, cahaya hangat naik perlahan.\n• Maksimal dua efek bersamaan (satu per sisi); sisanya antre sesuai urutan masuk.\n• Lapisan efek berada di bawah kartu, jadi teks ucapan tidak pernah tertutup.\n• Reduced motion: boneka dan nama hanya memudar, tanpa semburan.\n• Demo: efek muncul ±3,5 / 5 / 8,5 / 10 / 13 / 15 detik (Tweak “efekDemo”)."}
+    "s1": {
+      "fill": "green",
+      "size": 24,
+      "text": "Formulir\n• Nama maks. 40 karakter, Ucapan maks. 100 karakter (maxlength + penghitung).\n• Saat ditekan, tombol menjadi “Mengirim…” dan terkunci agar tidak terkirim ganda.\n• “Terkirim” baru tampil setelah server mengonfirmasi (ack Socket.IO).\n• Jika gagal, isi formulir tetap ada dan tombol berubah menjadi “Coba lagi”.\n• Di artboard interaktif, nyalakan Tweak “simulasiGagal” untuk mencoba alur gagal.",
+      "w": 420,
+      "x": 2350,
+      "y": 0
+    },
+    "s2": {
+      "fill": "green",
+      "size": 24,
+      "text": "Siklus kartu: tumpukan kartu\n• Kartu berikutnya sudah menunggu di belakang tumpukan (tepinya mengintip di bawah).\n• Diangkat 380 ms: kartu depan terangkat ke atas sambil sedikit miring.\n• Diselipkan 450 ms: kartu itu turun ke belakang tumpukan, sementara kartu berikutnya maju ke posisi depan yang sama.\n• Diam 5 detik penuh, dihitung setelah kartu baru tiba di depan. Latar tetap diam.\n• Kemiringan berganti kiri–kanan di setiap giliran: kartu depan ±1,3° (tetap mudah dibaca), kartu belakang dan dasar tumpukan ±2–3,6°, berlawanan arah supaya tepinya terlihat.\n• Reduced motion: kartu depan memudar, kartu berikutnya memudar masuk, tanpa gerak (Tweak “kurangiGerak”).\n\nAntrean\n• Pesan baru dari Socket.IO tampil setelah kartu aktif selesai, sesuai urutan diterima.\n• Setelah semua pesan baru tampil, perulangan koleksi dilanjutkan.\n• Jika baru ada satu ucapan, kartu tetap tampil sampai ucapan berikutnya datang.\n• Demo: dua pesan masuk bersamaan ±9 detik setelah dibuka, satu lagi ±40 detik.",
+      "w": 640,
+      "x": 0,
+      "y": 2444
+    },
+    "s3": {
+      "fill": "orange",
+      "size": 24,
+      "text": "Efek “Ramaikan layar”\n• Muncul setelah ucapan terkirim: Confetti, Hujan bintang, Lonceng, Kembang api, Lilin.\n• Satu efek untuk setiap ucapan: ack ucapan membawa token sekali pakai, lalu socket.emit('efek', { token, tipe }). Server menolak token yang sudah dipakai.\n• Setelah dipilih, tombol terkunci dan tombol terpilih tetap berwarna merah anggur.",
+      "w": 420,
+      "x": 2350,
+      "y": 620
+    },
+    "s4": {
+      "fill": "orange",
+      "size": 24,
+      "text": "Efek di layar (socket.on('efek'))\n• Boneka bulat (ornamen) atau segitiga (cemara) muncul dari bawah, acak di sisi kiri atau kanan, di luar area kartu.\n• Naik 520 ms dengan pantulan → semburan 1,5 detik → label nama pengirim → turun lagi. Total ±4,4 detik.\n• Confetti: kertas warna-warni. Hujan bintang: bintang emas dan krem. Lonceng: boneka mengayun lonceng, lonceng kecil beterbangan. Kembang api: roket naik ±380 px lalu pecah jadi 18 percikan melingkar. Lilin: boneka memegang lilin yang berkedip, cahaya hangat naik perlahan.\n• Maksimal dua efek bersamaan (satu per sisi); sisanya antre sesuai urutan masuk.\n• Lapisan efek berada di bawah kartu, jadi teks ucapan tidak pernah tertutup.\n• Reduced motion: boneka dan nama hanya memudar, tanpa semburan.\n• Demo: efek muncul ±3,5 / 5 / 8,5 / 10 / 13 / 15 detik (Tweak “efekDemo”).",
+      "w": 600,
+      "x": 720,
+      "y": 2444
+    },
+    "t1": {
+      "kind": "title1",
+      "maxW": 2270,
+      "text": "Halaman 1 · Kirim ucapan  /kirim",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "t2": {
+      "kind": "title1",
+      "maxW": 7920,
+      "text": "Halaman 2 · Wallpanel LED  /wall",
+      "w": 240,
+      "x": 0,
+      "y": 944
+    },
+    "t3": {
+      "kind": "title1",
+      "maxW": 3630,
+      "text": "Fitur selfie (opsional) · /kirim dan /moderasi",
+      "x": 0,
+      "y": 3500
+    },
+    "s5": {
+      "fill": "teal",
+      "size": "m",
+      "text": "Selfie: keputusan desain\n• Opsional: tombol “Kirim ucapan” selalu aktif, dengan atau tanpa foto.\n• Foto mulai diunggah begitu dipilih (dikompres di ponsel ke 720 px WebP), jadi saat jemaat menekan Kirim fotonya biasanya sudah siap.\n• Foto gagal diunggah tidak menahan ucapan: “Coba lagi” atau “Kirim tanpa foto”.\n• Ucapan berfoto masuk antrean /moderasi dulu; ucapan tanpa foto tetap langsung tampil.\n• Tim bisa memilih: Tampilkan, Tanpa foto (ucapan tampil, foto dibuang), atau Sembunyikan.\n• Persetujuan foto tertulis di formulir: “Fotomu tampil di layar gereja setelah diperiksa tim multimedia.”",
+      "w": 560,
+      "x": 3710,
+      "y": 3800
+    },
+    "t4": {
+      "kind": "title1",
+      "maxW": 4712,
+      "text": "Alur selfie dan kartu berfoto di /wall",
+      "x": 0,
+      "y": 4860
+    },
+    "m2t1": {
+      "page": "mvp2",
+      "kind": "title1",
+      "x": 0,
+      "y": -300,
+      "maxW": 3040,
+      "text": "MVP 2 · Satu platform, banyak event"
+    },
+    "m2s1": {
+      "page": "mvp2",
+      "x": 2480,
+      "y": 0,
+      "w": 560,
+      "fill": "teal",
+      "size": "m",
+      "text": "Prinsip MVP 2\n• Esensi tetap: tamu menulis nama + ucapan dari ponsel tanpa login, ucapan bergiliran sebagai kartu di layar, tamu bisa “ramaikan layar” dengan efek.\n• Yang di MVP 1 tertanam di kode (warna Natal, efek, selfie, mode tenang, PIN tunggal) kini jadi pengaturan per event.\n• Satu akun bisa punya banyak event. Satu event punya banyak moderator, masing-masing dengan PIN sendiri.\n• Tema Natal MVP 1 menjadi tema bawaan pertama, ditambah Lebaran, Imlek, Pernikahan, Ulang tahun, Wisuda, Paskah, Ramadan, Tahun Baru, Gathering kantor, dan Umum.\n• Nama produk “Layar Ucapan” masih nama kerja."
+    },
+    "m2t2": {
+      "page": "mvp2",
+      "kind": "title1",
+      "x": 0,
+      "y": 1180,
+      "maxW": 4480,
+      "text": "Pemilik akun · dasbor, event baru, paket"
+    },
+    "m2s2": {
+      "page": "mvp2",
+      "x": 4560,
+      "y": 1480,
+      "w": 520,
+      "fill": "orange",
+      "size": "m",
+      "text": "Model berbayar (usulan)\n• Kuota dihitung per event, bukan per ucapan, supaya panitia tidak cemas ucapan terpotong di tengah acara.\n• Kuota baru terpakai saat event pertama kali “Langsung”. Draf dan uji coba gratis.\n• Uji coba: tanda air “Layar Ucapan” kecil di pojok layar dan batas 50 ucapan.\n• Harga masih [HARGA]: perlu ditentukan."
+    },
+    "m2t3": {
+      "page": "mvp2",
+      "kind": "title1",
+      "x": 0,
+      "y": 2580,
+      "maxW": 5440,
+      "text": "Studio tampilan · latar, kartu, animasi, efek"
+    },
+    "m2t4": {
+      "page": "mvp2",
+      "kind": "title1",
+      "x": 0,
+      "y": 4060,
+      "maxW": 3740,
+      "text": "Fitur event, moderator, dan halaman tamu"
+    },
+    "m2s3": {
+      "page": "mvp2",
+      "x": 3820,
+      "y": 4360,
+      "w": 520,
+      "fill": "green",
+      "size": "m",
+      "text": "Halaman tamu mengikuti tema\n• Warna, ornamen, dan tombol efek di /k/KODE diambil dari tema event, jadi tamu Lebaran melihat ketupat, tamu Imlek melihat angpao.\n• Struktur formulir sama persis dengan MVP 1: Nama 40, Ucapan 100, selfie opsional bila dinyalakan.\n• Kalau event belum dimulai atau sudah selesai, formulir diganti pesan yang jelas, bukan error."
+    },
+    "m2s4": {
+      "page": "mvp2",
+      "x": 5520,
+      "y": 2880,
+      "w": 620,
+      "fill": "orange",
+      "size": "m",
+      "text": "Aturan ganti latar\n• Siapa: hanya pemilik event. Moderator tidak bisa mengganti latar.\n• File: JPG, PNG, atau WebP, maks. 10 MB. HEIC ditolak dengan pesan yang jelas. Server mengubahnya jadi WebP 1920 × 1080 dan membuang EXIF/GPS, seperti foto selfie.\n• Rasio bukan 16:9: pemilik menggeser bingkai potong di pratinjau. Tidak pernah ditarik atau gepeng.\n• Keterbacaan: lapisan gelap 0–70% (bawaan 45%). Kalau latar terlalu terang untuk kartu Kaca, Minimal, atau layar kosong, Studio memberi peringatan dan menyarankan redup minimal 30% atau kartu Kertas.\n• Area tengah tertutup kartu, pojok kanan bawah untuk QR. Bagian penting gambar sebaiknya di tepi kiri dan kanan.\n• Saat event Langsung: latar baru masuk ke layar dengan memudar 1 detik, tepat setelah kartu yang sedang tampil selesai. Tidak pernah di tengah animasi.\n• Gagal dimuat di layar: memakai warna dasar tema, ucapan tetap berjalan.\n• Wajib centang “Saya berhak memakai gambar ini”.\n• Paket: Uji coba hanya latar bawaan. Per Event dan Organisasi bisa unggah. Organisasi punya pustaka latar untuk dipakai ulang.\n• Dihapus bersama arsip event."
+    },
+    "m2t5": { "page": "mvp2", "kind": "title1", "x": 0, "y": 5900, "maxW": 7920, "text": "Tujuh tema baru · layar 1920 × 1080 dengan efek sedang tampil" },
+    "m2t6": { "page": "mvp2", "kind": "title1", "x": 0, "y": 8600, "maxW": 3210, "text": "Tujuh tema baru · ponsel tamu setelah terkirim" },
+    "m2s5": { "page": "mvp2", "x": 6000, "y": 7400, "w": 620, "fill": "teal", "size": "m", "text": "Tema baru: catatan desain\n• Semua tema memakai struktur yang sama dengan Natal MVP 1: tumpukan kartu kertas, segel di atas kartu, ornamen gantung di kedua sisi, efek di talang kiri atau kanan, QR di sisi seberangnya.\n• Yang berganti: warna latar dan pola, warna kertas dan tinta, segel (hati, topi pesta, toga, salib, bulan sabit, bintang), ornamen gantung, dan paket efek.\n• Ramadan lebih tenang dari Lebaran: tanpa confetti, warna malam sahur.\n• Gathering kantor sengaja netral supaya logo perusahaan menonjol.\n• Layar dan ponsel dibangun dari satu komponen per jenis (MVP2-TemaWall dan MVP2-TemaKirim), jadi tema baru cukup menambah satu baris data." },
+    "m2t7": { "page": "mvp2", "kind": "title1", "x": 0, "y": 9900, "maxW": 6000, "text": "Fitur wajib · moderasi, status layar, rekap, panitia" },
+    "m2s6": { "page": "mvp2", "x": 6080, "y": 10200, "w": 560, "fill": "orange", "size": "m", "text": "Mode latihan (disetujui, dengan batas)\n• Beban server latihan kecil dibanding acara asli. Risiko sebenarnya: latihan dipakai sebagai event gratis.\n• Batas: maks. 30 ucapan, 2 jam per sesi, 2 sesi per event, 1 layar, 10 ponsel.\n• Selfie dimatikan saat latihan, jadi tidak ada unggahan ke penyimpanan.\n• Ucapan latihan disimpan di Redis dengan TTL, bukan di Postgres, dan hilang sendiri.\n• Layar menampilkan pita besar “LATIHAN” supaya tidak bisa dipakai untuk acara sungguhan.\n• Rate limit sama dengan event asli.\n• Desain layar: artboard “Mode latihan” di bawah." },
+    "m2s7": { "page": "mvp2", "x": 3520, "y": 11600, "w": 560, "fill": "green", "size": "m", "text": "Bagikan & cetak\n• Produk tetap digital: kita membuat file siap cetak, tanpa jasa cetak.\n• Poster A4/A5, kartu meja lipat (4 per A4), story 1080 × 1920, slide 1920 × 1080.\n• PDF vektor, bleed 3 mm + tanda potong; versi tanpa bleed untuk printer biasa.\n• Semua diambil dari tema event, jadi ikut berubah bila tema atau kode diganti.\n• Dibuat oleh worker (BullMQ) yang sama dengan pemrosesan gambar, lalu disimpan di object storage." }
   },
-  "designSystems": []
+  "order": [
+    "Main.dc.html",
+    "Kirim-Mengirim.dc.html",
+    "Kirim-Terkirim.dc.html",
+    "Kirim-Gagal.dc.html",
+    "Kirim-Efek.dc.html",
+    "Wall.dc.html",
+    "Wall-Kosong.dc.html",
+    "Wall-Batas.dc.html",
+    "Wall-Efek.dc.html",
+    "Kirim-Selfie.dc.html",
+    "Kirim-Selfie-Mengunggah.dc.html",
+    "Kirim-Selfie-Pratinjau.dc.html",
+    "Kirim-Selfie-GagalFoto.dc.html",
+    "Kirim-Selfie-Terkirim.dc.html",
+    "Moderasi.dc.html",
+    "Alur-Selfie.dc.html",
+    "Wall-Foto.dc.html",
+    "MVP2-Alur.dc.html",
+    "MVP2-Dashboard.dc.html",
+    "MVP2-BuatEvent.dc.html",
+    "MVP2-Paket.dc.html",
+    "MVP2-Studio.dc.html",
+    "MVP2-Wall-Lebaran.dc.html",
+    "MVP2-Wall-Imlek.dc.html",
+    "MVP2-Fitur.dc.html",
+    "MVP2-ModeratorMasuk.dc.html",
+    "MVP2-Kirim-Lebaran.dc.html",
+    "MVP2-Kirim-Imlek.dc.html",
+    "MVP2-TemaWall.dc.html",
+    "MVP2-Wall-UlangTahun.dc.html",
+    "MVP2-Wall-Wisuda.dc.html",
+    "MVP2-Wall-Paskah.dc.html",
+    "MVP2-Wall-Ramadan.dc.html",
+    "MVP2-Wall-TahunBaru.dc.html",
+    "MVP2-Wall-Kantor.dc.html",
+    "MVP2-TemaKirim.dc.html",
+    "MVP2-Kirim-UlangTahun.dc.html",
+    "MVP2-Kirim-Wisuda.dc.html",
+    "MVP2-Kirim-Paskah.dc.html",
+    "MVP2-Kirim-Ramadan.dc.html",
+    "MVP2-Kirim-TahunBaru.dc.html",
+    "MVP2-Kirim-Kantor.dc.html",
+    "MVP2-Moderasi.dc.html",
+    "MVP2-StatusLayar.dc.html",
+    "MVP2-Rekap.dc.html",
+    "MVP2-Tim.dc.html",
+    "MVP2-Bagikan.dc.html",
+    "MVP2-Latihan.dc.html"
+  ],
+  "pages": [
+    {
+      "id": "mvp1",
+      "name": "MVP 1 · Salam Natal"
+    },
+    {
+      "id": "mvp2",
+      "name": "MVP 2 · Produk multi-event"
+    }
+  ],
+  "title": "Salam Natal"
 }

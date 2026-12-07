@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Layar mode latihan</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&amp;family=Lora:wght@600&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: 'DM Sans', system-ui, sans-serif;">
+  <dc-import name="MVP2-TemaWall" tema="pernikahan" hint-size="1920px,1080px"></dc-import>
+
+  <div aria-hidden="true" style="position: absolute; left: 50%; top: 540px; transform: translate(-50%, -50%) rotate(-14deg); font-size: 300px; font-weight: 700; letter-spacing: 0.08em; color: rgba(196, 60, 40, 0.13); white-space: nowrap; pointer-events: none;">LATIHAN</div>
+
+  <div role="status" style="position: absolute; left: 0; top: 0; width: 100%; height: 72px; box-sizing: border-box; padding: 0 40px; display: flex; align-items: center; justify-content: space-between; gap: 24px; background-color: #F2B705; background-image: repeating-linear-gradient(135deg, rgba(27,27,27,0.1) 0 18px, transparent 18px 36px); color: #1B1B1B; box-shadow: 0 6px 18px rgba(0,0,0,0.3);">
+    <span style="display: flex; align-items: center; gap: 16px; font-size: 32px; font-weight: 700; letter-spacing: 0.14em;">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z"></path><path d="M12 10v5M12 18h.01"></path></svg>
+      LATIHAN
+    </span>
+    <span style="font-size: 24px; font-weight: 600;">Ucapan ini terhapus otomatis sebelum acara dimulai</span>
+    <span style="display: flex; gap: 28px; font-size: 24px; font-weight: 700;"><span>12 / 30 ucapan</span><span>Sisa 1 j 24 m</span></span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
