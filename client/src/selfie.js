@@ -69,7 +69,7 @@ export async function kompresFoto(file) {
 /**
  * Unggah ke POST /api/foto dengan progres (fetch belum punya progres unggah).
  * Mengembalikan { promise, abort }; promise selalu resolve:
- * { ok: true, fotoId } atau { ok: false, error } atau { ok: false, aborted: true }.
+ * { ok: true, fotoId } atau { ok: false, error, selfieNonaktif } atau { ok: false, aborted: true }.
  */
 export function unggahFoto(blob, onProgress) {
   const xhr = new XMLHttpRequest();
@@ -88,7 +88,7 @@ export function unggahFoto(blob, onProgress) {
         data = null;
       }
       if (xhr.status >= 200 && xhr.status < 300 && data?.ok) resolve(data);
-      else resolve({ ok: false, error: data?.error || 'Foto belum terunggah.' });
+      else resolve({ ok: false, error: data?.error || 'Foto belum terunggah.', selfieNonaktif: data?.selfieNonaktif === true });
     };
     xhr.onerror = () => resolve({ ok: false, error: 'Koneksi terputus saat mengunggah foto.' });
     xhr.ontimeout = () => resolve({ ok: false, error: 'Unggahan foto terlalu lama.' });

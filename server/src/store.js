@@ -19,11 +19,13 @@ export const KEPUTUSAN = ['tampil', 'teks', 'sembunyi'];
 export class UcapanStore {
   constructor(dataFile) {
     this.dataFile = dataFile || null;
-    // Pengaturan (mode senyap) disimpan terpisah di samping file data
+    // Pengaturan (mode senyap, izin selfie) disimpan terpisah di samping file data
     this.settingsFile = this.dataFile ? path.join(path.dirname(this.dataFile), 'pengaturan.json') : null;
     this.items = [];
     // Mode senyap: semua ucapan baru ditahan dulu sampai disetujui tim multimedia
     this.silent = false;
+    // Izin selfie: bila dimatikan, jemaat hanya bisa mengirim ucapan tanpa foto
+    this.selfieAllowed = true;
     this.saveTimer = null;
   }
 
@@ -40,6 +42,8 @@ export class UcapanStore {
     try {
       const settings = JSON.parse(await fs.readFile(this.settingsFile, 'utf8'));
       this.silent = settings?.silent === true;
+      // Pengaturan lama (sebelum ada izin selfie) dianggap mengizinkan selfie
+      this.selfieAllowed = settings?.selfie !== false;
     } catch (err) {
       if (err.code !== 'ENOENT') console.warn('[store] Gagal membaca pengaturan:', err.message);
     }
@@ -206,11 +210,21 @@ export class UcapanStore {
   /** Menyalakan atau mematikan mode senyap; disimpan segera. */
   async setSilent(aktif) {
     this.silent = aktif === true;
+    await this.saveSettings();
+  }
+
+  /** Mengizinkan atau menonaktifkan unggahan selfie; disimpan segera. */
+  async setSelfieAllowed(izinkan) {
+    this.selfieAllowed = izinkan === true;
+    await this.saveSettings();
+  }
+
+  async saveSettings() {
     if (!this.settingsFile) return;
     try {
       await fs.mkdir(path.dirname(this.settingsFile), { recursive: true });
       const tmp = `${this.settingsFile}.tmp`;
-      await fs.writeFile(tmp, JSON.stringify({ silent: this.silent }, null, 2));
+      await fs.writeFile(tmp, JSON.stringify({ silent: this.silent, selfie: this.selfieAllowed }, null, 2));
       await fs.rename(tmp, this.settingsFile);
     } catch (err) {
       console.error('[store] Gagal menyimpan pengaturan:', err.message);

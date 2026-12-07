@@ -976,6 +976,11 @@ textarea {
   background: var(--anggur);
 }
 
+/* Sakelar izin selfie: hijau saat diizinkan (keadaan normal) */
+.mod-switch--izin[aria-checked='true'] {
+  background: var(--cemara);
+}
+
 .mod-switch:disabled {
   opacity: 0.6;
   cursor: default;

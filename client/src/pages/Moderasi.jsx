@@ -66,6 +66,7 @@ export default function Moderasi() {
   const [aksiError, setAksiError] = useState('');
   const [now, setNow] = useState(() => Date.now());
   const [silentBusy, setSilentBusy] = useState(false);
+  const [selfieBusy, setSelfieBusy] = useState(false);
   // Daftar lengkap ucapan yang sudah ditampilkan, dimuat saat "Lihat semua" dibuka
   const [lihatSemua, setLihatSemua] = useState(false);
   const [semuaRiwayat, setSemuaRiwayat] = useState(null);
@@ -80,6 +81,7 @@ export default function Moderasi() {
       simpanPin(p);
       setData({
         silent: res.silent,
+        selfie: res.selfie,
         menunggu: res.menunggu,
         riwayat: res.riwayat,
         jumlahRiwayat: res.jumlahRiwayat,
@@ -182,6 +184,15 @@ export default function Moderasi() {
     else setAksiError(res.timeout ? 'Koneksi terputus. Coba lagi.' : res.error);
   }
 
+  async function ubahSelfie(izinkan) {
+    setSelfieBusy(true);
+    setAksiError('');
+    const res = await emitWithAck('moderasi:selfie', { izinkan });
+    setSelfieBusy(false);
+    if (res.ok) setData((d) => (d ? { ...d, selfie: res.selfie } : d));
+    else setAksiError(res.timeout ? 'Koneksi terputus. Coba lagi.' : res.error);
+  }
+
   if (auth !== 'masuk') {
     return (
       <div className="mod mod--login">
@@ -220,7 +231,7 @@ export default function Moderasi() {
     );
   }
 
-  const { silent = false, menunggu = [], riwayat = [], jumlahRiwayat = 0, disembunyikan = [], jumlah = {} } = data || {};
+  const { silent = false, selfie = true, menunggu = [], riwayat = [], jumlahRiwayat = 0, disembunyikan = [], jumlah = {} } = data || {};
   const daftarRiwayat = lihatSemua && semuaRiwayat ? semuaRiwayat : riwayat;
 
   return (
@@ -251,7 +262,9 @@ export default function Moderasi() {
           <p className="mod-muted">
             {silent
               ? 'Mode senyap aktif: semua ucapan, dengan atau tanpa foto, ditahan di sini sampai disetujui.'
-              : 'Ucapan dengan selfie tampil di layar setelah disetujui. Ucapan tanpa foto langsung tampil dan tidak masuk daftar ini.'}
+              : selfie
+                ? 'Ucapan dengan selfie tampil di layar setelah disetujui. Ucapan tanpa foto langsung tampil dan tidak masuk daftar ini.'
+                : 'Selfie sedang dinonaktifkan, jadi ucapan baru langsung tampil di layar. Ucapan berfoto yang sudah masuk tetap menunggu keputusanmu di sini.'}
           </p>
         </div>
 
@@ -275,6 +288,31 @@ export default function Moderasi() {
             disabled={silentBusy}
             aria-busy={silentBusy}
             onClick={() => ubahSilent(!silent)}
+          >
+            <span className="mod-switch__knob" aria-hidden="true" />
+          </button>
+        </section>
+
+        <section className={`mod-silent${selfie ? '' : ' mod-silent--aktif'}`} aria-labelledby="selfie-judul">
+          <div className="mod-silent__text">
+            <h2 id="selfie-judul" className="mod-silent__title">
+              Selfie jemaat <span className="mod-silent__state">{selfie ? 'Diizinkan' : 'Dinonaktifkan'}</span>
+            </h2>
+            <p className="mod-silent__desc">
+              {selfie
+                ? 'Jemaat bisa menambahkan selfie di ucapannya. Matikan bila tidak ingin menerima foto, misalnya saat antrean terlalu ramai.'
+                : 'Pilihan selfie disembunyikan di ponsel jemaat dan unggahan foto ditolak. Ucapan berfoto yang sudah masuk tetap menunggu keputusanmu.'}
+            </p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={selfie}
+            aria-labelledby="selfie-judul"
+            className="mod-switch mod-switch--izin"
+            disabled={selfieBusy}
+            aria-busy={selfieBusy}
+            onClick={() => ubahSelfie(!selfie)}
           >
             <span className="mod-switch__knob" aria-hidden="true" />
           </button>

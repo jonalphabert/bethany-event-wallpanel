@@ -50,6 +50,7 @@ export function setupRealtime(io, { store, tokens, fotos, config, kataKasar }) {
 
   const snapshot = () => ({
     silent: store.silent,
+    selfie: store.selfieAllowed,
     menunggu: store.pending().map((it) => moderasiItem(it, fotos)),
     // Ucapan yang sudah disetujui: 8 terbaru (semuanya lewat moderasi:riwayat)
     riwayat: store.approved(8).map((it) => moderasiItem(it, fotos)),
@@ -58,6 +59,8 @@ export function setupRealtime(io, { store, tokens, fotos, config, kataKasar }) {
     disembunyikan: store.hidden().map((it) => moderasiItem(it, fotos)),
     jumlah: store.counts()
   });
+  // Pengaturan yang perlu diketahui ponsel jemaat
+  const pengaturanPublik = () => ({ selfie: store.selfieAllowed });
   const kabariModerasi = () => io.to(MODERASI_ROOM).emit('moderasi:status', snapshot());
   const kabariPengirim = (it) => {
     const sid = pengirim.get(it.id);
@@ -84,6 +87,12 @@ export function setupRealtime(io, { store, tokens, fotos, config, kataKasar }) {
       if (typeof ack === 'function') ack({ ok: true, ucapan: store.visible().map((it) => publicItem(it, fotos)) });
     });
 
+    // Ponsel jemaat meminta pengaturan terbaru (misalnya apakah selfie diizinkan)
+    socket.on('pengaturan:ambil', (...args) => {
+      const ack = args[args.length - 1];
+      if (typeof ack === 'function') ack({ ok: true, ...pengaturanPublik() });
+    });
+
     // Jemaat mengirim ucapan dari ponsel, dengan atau tanpa selfie
     socket.on('ucapan:kirim', (payload, ack) => {
       if (typeof ack !== 'function') return;
@@ -99,6 +108,11 @@ export function setupRealtime(io, { store, tokens, fotos, config, kataKasar }) {
       }
       let foto = null;
       if (payload?.fotoId) {
+        // Selfie dinonaktifkan tim multimedia: ucapan harus dikirim tanpa foto
+        if (!store.selfieAllowed) {
+          ack({ ok: false, selfieNonaktif: true, error: 'Selfie sedang tidak diterima. Kirim ucapanmu tanpa foto.' });
+          return;
+        }
         if (!fotos.exists(payload.fotoId)) {
           ack({ ok: false, fotoGagal: true, error: 'Foto belum terunggah. Unggah lagi atau kirim tanpa foto.' });
           return;
@@ -262,6 +276,25 @@ export function setupRealtime(io, { store, tokens, fotos, config, kataKasar }) {
       console.log(`[moderasi] Mode senyap ${store.silent ? 'dinyalakan' : 'dimatikan'}`);
       kabariModerasi();
       ack({ ok: true, silent: store.silent });
+    });
+
+    // Izin selfie: bila dimatikan, ponsel jemaat menyembunyikan pilihan selfie dan unggahan ditolak
+    socket.on('moderasi:selfie', async (payload, ack) => {
+      if (typeof ack !== 'function') return;
+      if (!socket.data.moderator) {
+        ack({ ok: false, error: 'Masuk dengan PIN terlebih dahulu.' });
+        return;
+      }
+      if (typeof payload?.izinkan !== 'boolean') {
+        ack({ ok: false, error: 'Permintaan tidak valid.' });
+        return;
+      }
+      await store.setSelfieAllowed(payload.izinkan);
+      console.log(`[moderasi] Selfie ${store.selfieAllowed ? 'diizinkan' : 'dinonaktifkan'}`);
+      // Semua ponsel yang sedang membuka /kirim langsung menyesuaikan formulirnya
+      io.emit('pengaturan', pengaturanPublik());
+      kabariModerasi();
+      ack({ ok: true, selfie: store.selfieAllowed });
     });
 
     // Daftar lengkap ucapan yang sudah disetujui
