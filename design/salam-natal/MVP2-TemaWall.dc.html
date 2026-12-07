@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Layar ucapan per tema</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&amp;family=Lora:wght@600&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="{{rootStyle}}">
+  <div style="position: absolute; left: 117px; top: 0; width: 3px; height: 150px; background: {{t.line}};"></div>
+  <svg style="position: absolute; left: 62px; top: 142px;" width="114" height="114" viewBox="0 0 48 48" aria-hidden="true"><path d="{{orn.p1}}" fill="{{orn.f1}}"></path><path d="{{orn.p2}}" fill="{{orn.f2}}"></path><path d="{{orn.p3}}" fill="{{orn.f3}}"></path></svg>
+  <div style="position: absolute; left: 223px; top: 0; width: 3px; height: 76px; background: {{t.line}};"></div>
+  <svg style="position: absolute; left: 186px; top: 70px;" width="78" height="78" viewBox="0 0 48 48" aria-hidden="true"><path d="{{orn.p1}}" fill="{{orn.f1}}"></path><path d="{{orn.p2}}" fill="{{orn.f2}}"></path><path d="{{orn.p3}}" fill="{{orn.f3}}"></path></svg>
+  <div style="position: absolute; left: 1695px; top: 0; width: 3px; height: 76px; background: {{t.line}};"></div>
+  <svg style="position: absolute; left: 1658px; top: 70px;" width="78" height="78" viewBox="0 0 48 48" aria-hidden="true"><path d="{{orn.p1}}" fill="{{orn.f1}}"></path><path d="{{orn.p2}}" fill="{{orn.f2}}"></path><path d="{{orn.p3}}" fill="{{orn.f3}}"></path></svg>
+  <div style="position: absolute; left: 1801px; top: 0; width: 3px; height: 150px; background: {{t.line}};"></div>
+  <svg style="position: absolute; left: 1746px; top: 142px;" width="114" height="114" viewBox="0 0 48 48" aria-hidden="true"><path d="{{orn.p1}}" fill="{{orn.f1}}"></path><path d="{{orn.p2}}" fill="{{orn.f2}}"></path><path d="{{orn.p3}}" fill="{{orn.f3}}"></path></svg>
+
+  <sc-for list="{{parts}}" as="p" hint-placeholder-count="7">
+    <svg style="{{p.style}}" viewBox="0 0 48 48" aria-hidden="true"><path d="{{p.p1}}" fill="{{p.f1}}"></path><path d="{{p.p2}}" fill="{{p.f2}}"></path><path d="{{p.p3}}" fill="{{p.f3}}"></path></svg>
+  </sc-for>
+
+  <section style="position: absolute; left: 310px; top: 150px; width: 1300px; height: 780px;">
+    <div aria-hidden="true" style="{{back2}}"></div>
+    <div aria-hidden="true" style="{{back1}}"></div>
+    <div style="{{cardStyle}}">
+      <div aria-hidden="true" style="position: absolute; top: 24px; right: 24px; bottom: 24px; left: 24px; border: 2px solid {{t.gold}}; border-radius: 2px;"></div>
+      <svg style="position: absolute; top: -54px; left: 50%; margin-left: -54px; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.22));" width="108" height="108" viewBox="0 0 112 112" aria-hidden="true">
+        <circle cx="56" cy="56" r="49" fill="{{t.gold}}" stroke="{{t.gold}}" stroke-width="10" stroke-dasharray="0 10.26" stroke-linecap="round"></circle>
+        <circle cx="56" cy="56" r="40" fill="none" stroke="{{t.ink}}" stroke-opacity="0.3" stroke-width="1.5"></circle>
+        <g transform="translate(29,29) scale(1.125)"><path d="{{t.sealPath}}" fill="{{t.sealFill}}"></path></g>
+      </svg>
+      <blockquote style="margin: 0;">
+        <p style="{{quoteStyle}}">{{t.text}}</p>
+      </blockquote>
+      <p style="{{nameStyle}}">— {{t.name}}</p>
+    </div>
+  </section>
+
+  <div style="{{tagStyle}}">{{t.pengirim}}</div>
+  <div style="{{puppetBox}}">
+    <svg width="170" height="200" viewBox="0 0 90 110" aria-hidden="true">
+      <path d="M14 58 L4 36 M76 58 L86 36" stroke="{{t.puppet}}" stroke-width="6" stroke-linecap="round"></path>
+      <circle cx="45" cy="64" r="34" fill="{{t.puppet}}"></circle>
+      <circle cx="34" cy="58" r="5" fill="#FFFFFF"></circle><circle cx="56" cy="58" r="5" fill="#FFFFFF"></circle>
+      <circle cx="35" cy="59" r="2.4" fill="#1B1B1B"></circle><circle cx="57" cy="59" r="2.4" fill="#1B1B1B"></circle>
+      <path d="M36 74 Q45 82 54 74" fill="none" stroke="#1B1B1B" stroke-width="3" stroke-linecap="round"></path>
+    </svg>
+    <svg style="position: absolute; left: -6px; top: -18px;" width="64" height="64" viewBox="0 0 48 48" aria-hidden="true"><path d="{{fx.p1}}" fill="{{fx.f1}}"></path><path d="{{fx.p2}}" fill="{{fx.f2}}"></path><path d="{{fx.p3}}" fill="{{fx.f3}}"></path></svg>
+  </div>
+
+  <div style="{{qrStyle}}">
+    <svg width="150" height="150" viewBox="0 0 29 29" role="img" aria-label="Contoh kode QR untuk mengirim ucapan"><path fill="{{t.ink}}" d="M1 1h7v7H1zM2 2v5h5V2zM3 3h3v3H3zM21 1h7v7h-7zM22 2v5h5V2zM23 3h3v3h-3zM1 21h7v7H1zM2 22v5h5v-5zM3 23h3v3H3zM10 1h1v2h-1zM12 2h2v1h-2zM15 1h1v3h-1zM17 2h2v2h-2zM10 5h3v1h-3zM14 5h1v2h-1zM16 6h2v1h-2zM11 8h1v2h-1zM13 9h3v1h-3zM17 8h1v3h-1zM1 10h2v1H1zM4 10h3v1H4zM8 11h2v1H8zM19 10h2v1h-2zM22 10h1v2h-1zM24 11h3v1h-3zM2 13h1v2H2zM5 12h1v3H5zM9 13h3v1H9zM13 12h1v3h-1zM15 13h2v2h-2zM18 13h1v1h-1zM20 12h2v2h-2zM25 13h2v1h-2zM1 16h3v1H1zM6 16h2v1H6zM10 15h1v3h-1zM12 17h3v1h-3zM16 16h1v2h-1zM19 16h3v1h-3zM23 15h1v3h-1zM26 16h2v1h-2zM10 20h2v1h-2zM13 19h1v3h-1zM15 20h3v1h-3zM19 19h1v2h-1zM21 20h2v2h-2zM25 19h3v1h-3zM10 23h1v2h-1zM12 24h3v1h-3zM16 22h1v3h-1zM18 23h2v1h-2zM21 24h1v3h-1zM23 23h3v1h-3zM27 22h1v3h-1zM11 26h2v2h-2zM14 27h3v1h-3zM18 26h2v1h-2zM23 26h2v2h-2zM26 27h2v1h-2z"></path></svg>
+    <span style="font-size: 18px; font-weight: 600; line-height: 1.2; text-align: center;">Kirim ucapanmu</span>
+    <span style="font-size: 22px; font-weight: 700; letter-spacing: 0.06em; line-height: 1;">{{t.kode}}</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tema":{"editor":"enum","options":["pernikahan","ulangtahun","wisuda","paskah","ramadan","tahunbaru","kantor"],"default":"pernikahan"},"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  data() {
+    if (this._d) return this._d;
+    const c = (cx, cy, r) => `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`;
+    const ring = (cx, cy, R, r) => `${c(cx, cy, R)} M${cx - r} ${cy}a${r} ${r} 0 1 1 ${2 * r} 0a${r} ${r} 0 1 1 ${-2 * r} 0z`;
+    const dots = (bg, col, size) => `background-color: ${bg}; background-image: radial-gradient(circle, ${col} 2.6px, transparent 3.4px); background-size: ${size}px ${size}px;`;
+    const STAR = 'M24 4 L28.5 18 L43 18 L31.5 27 L36 42 L24 33 L12 42 L16.5 27 L5 18 L19.5 18 Z';
+    const NO = 'M0 0';
+    const ic = (p1, f1, p2 = NO, f2 = 'none', p3 = NO, f3 = 'none') => ({ p1, f1, p2, f2, p3, f3 });
+    const E = {
+      confetti: ic('M8 10h6v10H8z M30 6h8v5h-8z M20 28h10v6H20z', '#E8566C', 'M36 24h5v10h-5z M10 34h8v5h-8z M28 40h6v4h-6z', '#F2C14E', c(26, 16, 3) + ' ' + c(14, 27, 3), '#4FB286'),
+      kembangapi: ic('M24 4l2 8-2 2-2-2z M24 44l-2-8 2-2 2 2z M4 24l8-2 2 2-2 2z M44 24l-8 2-2-2 2-2z M10 10l7 4v3h-3z M38 38l-7-4v-3h3z M38 10l-4 7h-3v-3z M10 38l4-7h3v3z', '#F2C14E', c(24, 24, 5), '#E8566C'),
+      bintangUmum: ic(STAR, '#F2C14E'),
+      lentera: ic('M18 12h12l4 8v14l-4 6H18l-4-6V20z', '#E3C96B', 'M20 20h8v13h-8z', '#FFF3C4', 'M22 4h4v8h-4z', '#B89A4E'),
+      balon: ic('M24 4c8 0 13 6 13 13 0 9-8 15-13 17-5-2-13-8-13-17 0-7 5-13 13-13z', '#E07A5F', 'M22 34h4l-2 3z M23.2 37h1.6v10h-1.6z', '#C9CED6'),
+      kelopak: ic('M24 6c8 6 10 16 0 30C14 22 16 12 24 6z', '#F2A7B5', 'M23.2 12h1.6v20h-1.6z', '#E07D95'),
+      lampu: ic('M2 10q22 18 44 0v3q-22 18-44 0z', '#8A7F63', c(10, 21, 4) + ' ' + c(24, 27, 4) + ' ' + c(38, 21, 4), '#F6D27A'),
+      toga: ic('M24 8 L46 18 L24 28 L2 18 Z', '#2B3550', 'M12 23v9c6 5 18 5 24 0v-9l-12 5z', '#46506B', 'M40 19h2v14h-2z M39 33h4v5h-4z', '#F2C14E'),
+      togaTerang: ic('M24 8 L46 18 L24 28 L2 18 Z', '#E8EEF6', 'M12 23v9c6 5 18 5 24 0v-9l-12 5z', '#C3CCDA', 'M40 19h2v14h-2z M39 33h4v5h-4z', '#F2C14E'),
+      medali: ic('M16 4h6l6 16h-6z M26 4h6l-6 16h-6z', '#3D7DD8', c(24, 31, 11), '#F2C14E', c(24, 31, 5), '#D9A12E'),
+      merpati: ic('M6 26c6-2 10-8 18-8 6 0 9 3 12 6l8-2-6 6c-2 8-10 12-20 10l-8 6 2-8c-4-2-6-6-6-10z', '#E8EEF6', 'M18 22c4-8 10-10 16-8-4 2-8 6-10 10z', '#AFC0D6'),
+      telur: ic('M24 4c9 0 14 14 14 24a14 14 0 0 1-28 0C10 18 15 4 24 4z', '#9ED0C2', 'M10.5 24h27v5h-27z', '#F2A7B5', c(18, 36, 2) + ' ' + c(30, 36, 2) + ' ' + c(24, 15, 2), '#F2C14E'),
+      trofi: ic('M14 6h20v10a10 10 0 0 1-20 0z', '#F2C14E', 'M21 26h6v8h-6z M15 34h18v6H15z', '#C9A866', 'M8 8h6v3h-3v3c0 3 2 5 4 6l-1 2c-4-2-6-5-6-8z M40 8h-6v3h3v3c0 3-2 5-4 6l1 2c4-2 6-5 6-8z', '#E0A830')
+    };
+    const T = {
+      pernikahan: { kode: 'RAKASINTA', latar: dots('#3B2433', 'rgba(242,167,181,0.4)', 64), onBg: '#FFF7F2', paper: '#FFF7F2', back: '#E6D6CF', ink: '#3B2433', accent: '#9C4E68', gold: '#E9C9A1', line: '#E9C9A1', puppet: '#D98BA0', sealPath: 'M24 42C10 32 4 25 4 16a10 10 0 0 1 20-2a10 10 0 0 1 20 2c0 9-6 16-20 26z', sealFill: '#9C4E68', orn: 'lampu', fx: 'kelopak', sisi: 'kanan',
+        text: 'Selamat menempuh hidup baru, Raka dan Sinta! Semoga rumah tangga kalian penuh kasih dan tawa.', name: 'Sahabat SMA', pengirim: 'Om Budi' },
+      ulangtahun: { kode: 'NADIA17', latar: 'background-color: #23305E; background-image: radial-gradient(circle, rgba(255,209,102,0.5) 3px, transparent 3.8px), radial-gradient(circle, rgba(232,86,108,0.45) 3px, transparent 3.8px); background-size: 96px 96px, 72px 72px; background-position: 0 0, 36px 44px;', onBg: '#FFFFFF', paper: '#FFFFFF', back: '#D9DEEA', ink: '#23305E', accent: '#D6405A', gold: '#FFD166', line: '#FFD166', puppet: '#E8566C', sealPath: 'M24 6 L38 42 H10 Z', sealFill: '#23305E', orn: 'balon', fx: 'balon', sisi: 'kiri',
+        text: 'Selamat ulang tahun ke-17, Nadia! Semoga semua mimpimu tercapai tahun ini.', name: 'Tante Rina', pengirim: 'Kevin' },
+      wisuda: { kode: 'WISUDA27', latar: 'background-color: #1C2B4A; background-image: repeating-linear-gradient(135deg, rgba(217,180,90,0.12) 0 4px, transparent 4px 70px);', onBg: '#FFFFFF', paper: '#FFFDF6', back: '#E2DCCB', ink: '#1C2B4A', accent: '#8C1D2F', gold: '#D9B45A', line: '#D9B45A', puppet: '#3D7DD8', sealPath: 'M24 8 L46 18 L24 28 L2 18 Z M12 23v9c6 5 18 5 24 0v-9l-12 5z', sealFill: '#1C2B4A', orn: 'medali', fx: 'togaTerang', sisi: 'kanan',
+        text: 'Selamat, Kak Dimas! Perjuangan empat tahun terbayar. Sukses di langkah berikutnya.', name: 'Keluarga Besar Siregar', pengirim: 'Adik Sari' },
+      paskah: { kode: 'PASKAH27', latar: 'background: #2E3B5C;', onBg: '#FFF8EC', paper: '#FFF8EC', back: '#E3DACB', ink: '#2E3B5C', accent: '#6B4590', gold: '#E8C77A', line: '#E8C77A', puppet: '#8A63B0', sealPath: 'M21 4h6v12h12v6H27v22h-6V22H9v-6h12z', sealFill: '#2E3B5C', orn: 'telur', fx: 'merpati', sisi: 'kiri',
+        text: 'Kristus bangkit! Kiranya pengharapan baru memenuhi hati setiap keluarga.', name: 'Keluarga Simanjuntak', pengirim: 'Kak Maria' },
+      ramadan: { kode: 'BUKBER', latar: dots('#14213D', 'rgba(233,196,106,0.55)', 84), onBg: '#FDF6E3', paper: '#FDF6E3', back: '#E3DAC4', ink: '#14213D', accent: '#2A6F62', gold: '#E9C46A', line: '#E9C46A', puppet: '#2A6F62', sealPath: 'M30 6A18 18 0 1 0 30 42A20 20 0 0 1 30 6Z', sealFill: '#14213D', orn: 'lentera', fx: 'lentera', sisi: 'kanan',
+        text: 'Semoga Ramadan ini membawa ketenangan, kesehatan, dan berkah untuk kita semua.', name: 'Remaja Masjid Al-Ikhlas', pengirim: 'Pak Rahman' },
+      tahunbaru: { kode: 'TAHUNBARU', latar: dots('#0D0D1A', 'rgba(255,255,255,0.45)', 60), onBg: '#FFFFFF', paper: '#FFFFFF', back: '#DCDAE6', ink: '#0D0D1A', accent: '#6C3BD1', gold: '#F2C14E', line: '#F2C14E', puppet: '#6C3BD1', sealPath: STAR, sealFill: '#0D0D1A', orn: 'bintangUmum', fx: 'kembangapi', sisi: 'kiri',
+        text: 'Selamat tahun baru! Semoga 2027 penuh kesehatan, kerja keras yang terbayar, dan banyak tawa.', name: 'Keluarga Wijaya', pengirim: 'Dita' },
+      kantor: { kode: 'GATHERING', latar: 'background-color: #162A3A; background-image: linear-gradient(rgba(127,209,199,0.09) 2px, transparent 2px), linear-gradient(90deg, rgba(127,209,199,0.09) 2px, transparent 2px); background-size: 80px 80px;', onBg: '#FFFFFF', paper: '#FFFFFF', back: '#D8E0E7', ink: '#162A3A', accent: '#1F6FB2', gold: '#C9D3DD', line: '#C9D3DD', puppet: '#1F6FB2', sealPath: STAR, sealFill: '#162A3A', orn: 'trofi', fx: 'confetti', sisi: 'kanan',
+        text: 'Terima kasih tim Operasional! Target tahun ini tercapai berkat kerja keras kalian.', name: 'Bu Ratna, Direksi', pengirim: 'Tim IT' }
+    };
+    this._d = { E, T };
+    return this._d;
+  }
+
+  renderVals() {
+    const { E, T } = this.data();
+    const id = T[this.props.tema] ? this.props.tema : 'pernikahan';
+    const t = T[id];
+    const fx = E[t.fx];
+    const kanan = t.sisi === 'kanan';
+    const boxX = kanan ? 1620 : 0;
+    const P = [[40, 40, -20, 1.2, 0.55], [150, 10, 30, 1, 0.4], [110, 130, 12, 1.4, 0.85], [10, 210, -35, 1.1, 0.9], [190, 250, 45, 0.9, 1], [80, 330, -8, 1.3, 1], [170, 400, 20, 0.8, 1]];
+    const parts = P.map(([x, y, rot, s, op]) => ({ ...fx,
+      style: `position: absolute; left: ${boxX + x}px; top: ${360 + y}px; width: ${Math.round(58 * s)}px; height: ${Math.round(58 * s)}px; transform: rotate(${rot}deg); opacity: ${op};` }));
+    const tagX = kanan ? 1765 : 155;
+    const tilt = kanan ? -1.3 : 1.3;
+    const backBase = `position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform-origin: 50% 100%; border-radius: 6px;`;
+    return {
+      t, orn: E[t.orn], fx, parts,
+      rootStyle: `position: relative; width: 1920px; height: 1080px; overflow: hidden; ${t.latar} font-family: 'DM Sans', system-ui, sans-serif; color: ${t.ink};`,
+      back2: `${backBase} transform: translateY(50px) scale(0.9) rotate(${-tilt * 1.7}deg); background: ${t.back}; box-shadow: 0 20px 50px rgba(0,0,0,0.3);`,
+      back1: `${backBase} transform: translateY(26px) scale(0.95) rotate(${tilt * 2}deg); filter: brightness(0.92); background: ${t.paper}; box-shadow: 0 30px 70px rgba(0,0,0,0.36);`,
+      cardStyle: `position: absolute; top: 0; left: 0; width: 100%; height: 100%; box-sizing: border-box; padding: 120px 128px 96px; display: flex; flex-direction: column; justify-content: center; gap: 44px; background: ${t.paper}; border-radius: 6px; box-shadow: 0 30px 70px rgba(0,0,0,0.36); transform: rotate(${tilt}deg);`,
+      quoteStyle: `margin: 0; font-family: 'Lora', Georgia, serif; font-weight: 600; font-size: 72px; line-height: 1.25; color: ${t.ink}; text-wrap: pretty;`,
+      nameStyle: `margin: 0; font-weight: 500; font-size: 42px; line-height: 1.2; color: ${t.accent};`,
+      tagStyle: `position: absolute; left: ${tagX}px; top: 812px; transform: translateX(-50%); padding: 10px 24px; border-radius: 999px; background: ${t.paper}; color: ${t.ink}; font-size: 30px; font-weight: 700; white-space: nowrap; box-shadow: 0 8px 20px rgba(0,0,0,0.3);`,
+      puppetBox: `position: absolute; left: ${tagX - 85}px; top: 880px; width: 170px; height: 200px;`,
+      qrStyle: `position: absolute; left: ${kanan ? 64 : 1660}px; top: 812px; width: 196px; box-sizing: border-box; padding: 14px 14px 16px; border-radius: 12px; background: ${t.paper}; display: flex; flex-direction: column; align-items: center; gap: 8px;`
+    };
+  }
+}
+</script>
+</body>
+</html>
