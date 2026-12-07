@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Moderasi Salam Natal</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&amp;family=Lora:wght@600&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4EBDA; font-family: 'DM Sans', system-ui, sans-serif; color: #123B32;">
+  <header style="background: #123B32; color: #FFF5E3;">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 16px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px;">
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <svg width="20" height="20" viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,4 52.3,44.46 66.97,33.03 55.54,47.7 96,50 55.54,52.3 66.97,66.97 52.3,55.54 50,96 47.7,55.54 33.03,66.97 44.46,52.3 4,50 44.46,47.7 33.03,33.03 47.7,44.46" fill="#D6B779"></polygon></svg>
+        <span style="font-size: 15px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #D6B779;">Salam Natal</span>
+        <span style="font-size: 15px; font-weight: 500; color: #FFF5E3;">· Moderasi</span>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 15px; font-variant-numeric: tabular-nums;">
+        <span><b style="color: #D6B779;">{{pendingCount}}</b> menunggu</span>
+        <span><b style="color: #D6B779;">{{shownCount}}</b> tampil di layar</span>
+        <span><b style="color: #D6B779;">{{hiddenCount}}</b> disembunyikan</span>
+      </div>
+    </div>
+  </header>
+
+  <main style="max-width: 1200px; margin: 0 auto; padding: 32px 24px 48px; display: flex; flex-direction: column; gap: 24px;">
+    <div style="display: flex; flex-direction: column; gap: 6px;">
+      <h1 style="margin: 0; font-family: 'Lora', Georgia, serif; font-weight: 600; font-size: 32px; line-height: 1.2;">Menunggu persetujuan</h1>
+      <p style="margin: 0; max-width: 680px; font-size: 16px; line-height: 1.5; color: #4B5A53;">Ucapan dengan selfie tampil di layar setelah disetujui. Ucapan tanpa foto langsung tampil dan tidak masuk daftar ini.</p>
+    </div>
+
+    <sc-if value="{{hasPending}}" hint-placeholder-val="{{ true }}">
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px;">
+        <sc-for list="{{pending}}" as="m" hint-placeholder-count="3">
+          <article style="display: flex; flex-direction: column; background: #FFFDF8; border-radius: 10px; box-shadow: 0 2px 10px rgba(18, 59, 50, 0.1); overflow: hidden;">
+            <div style="{{m.photoBg}}">
+              <svg style="display: block; width: 100%; height: 100%;" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" role="img" aria-label="{{m.photoLabel}}"><circle cx="50" cy="40" r="17" fill="{{m.silhouette}}"></circle><path d="M16 100 C19 72 81 72 84 100 Z" fill="{{m.silhouette}}"></path></svg>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px; padding: 16px 18px 18px; flex: 1;">
+              <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px;">
+                <h2 style="margin: 0; font-size: 17px; font-weight: 700; overflow-wrap: anywhere;">{{m.name}}</h2>
+                <span style="flex-shrink: 0; font-size: 13px; color: #5C5648;">{{m.time}}</span>
+              </div>
+              <p style="margin: 0; font-family: 'Lora', Georgia, serif; font-weight: 600; font-size: 17px; line-height: 1.45; flex: 1;">{{m.text}}</p>
+              <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px;">
+                <button type="button" onClick="{{m.approve}}" style="grid-column: span 2; min-height: 48px; border: 0; border-radius: 6px; background: #842D40; color: #FFF5E3; font-family: 'DM Sans', system-ui, sans-serif; font-size: 16px; font-weight: 600; cursor: pointer;">Tampilkan dengan foto</button>
+                <button type="button" onClick="{{m.textOnly}}" style="min-height: 44px; border: 1.5px solid #842D40; border-radius: 6px; background: transparent; color: #842D40; font-family: 'DM Sans', system-ui, sans-serif; font-size: 15px; font-weight: 600; cursor: pointer;">Tanpa foto</button>
+                <button type="button" onClick="{{m.hide}}" style="min-height: 44px; border: 1.5px solid #8A7F63; border-radius: 6px; background: transparent; color: #4B4636; font-family: 'DM Sans', system-ui, sans-serif; font-size: 15px; font-weight: 600; cursor: pointer;">Sembunyikan</button>
+              </div>
+            </div>
+          </article>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isEmpty}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 64px 24px; background: #FFFDF8; border-radius: 10px; text-align: center;">
+        <svg width="40" height="40" viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,4 52.3,44.46 66.97,33.03 55.54,47.7 96,50 55.54,52.3 66.97,66.97 52.3,55.54 50,96 47.7,55.54 33.03,66.97 44.46,52.3 4,50 44.46,47.7 33.03,33.03 47.7,44.46" fill="#D6B779"></polygon></svg>
+        <h2 style="margin: 0; font-family: 'Lora', Georgia, serif; font-weight: 600; font-size: 24px;">Semua sudah diperiksa</h2>
+        <p style="margin: 0; font-size: 15px; color: #4B5A53;">Selfie baru akan muncul di sini secara otomatis.</p>
+        <button type="button" onClick="{{onRestore}}" style="min-height: 44px; margin-top: 8px; padding: 0 18px; border: 1.5px solid #842D40; border-radius: 6px; background: transparent; color: #842D40; font-family: 'DM Sans', system-ui, sans-serif; font-size: 15px; font-weight: 600; cursor: pointer;">Muat contoh lagi</button>
+      </div>
+    </sc-if>
+
+    <section aria-labelledby="riwayat" style="display: flex; flex-direction: column; gap: 10px;">
+      <h2 id="riwayat" style="margin: 0; font-size: 15px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #5C5648;">Baru saja diputuskan</h2>
+      <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px;">
+        <sc-for list="{{log}}" as="l" hint-placeholder-count="2">
+          <li style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 10px 14px; background: #FFFDF8; border-radius: 6px; font-size: 15px;">
+            <b>{{l.name}}</b>
+            <span style="{{l.badge}}">{{l.result}}</span>
+            <button type="button" onClick="{{l.undo}}" style="margin-left: auto; min-height: 36px; padding: 0 4px; border: 0; background: transparent; color: #842D40; font-family: 'DM Sans', system-ui, sans-serif; font-size: 14px; font-weight: 700; cursor: pointer;">Batalkan</button>
+          </li>
+        </sc-for>
+      </ul>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+var CONTOH = [
+  { id: 1, name: 'Keluarga Daniel', time: '1 menit lalu', text: 'Kiranya damai Kristus memenuhi rumah kita dan menyertai setiap langkah di tahun yang baru.', bg: '#E7D3AE', fg: '#B9965D' },
+  { id: 2, name: 'Persekutuan Pemuda', time: '2 menit lalu', text: 'Selamat Natal, jemaat terkasih! Kasih-Nya lahir untuk kita semua.', bg: '#D9E6DF', fg: '#7FA594' },
+  { id: 3, name: 'Oma Lena', time: '4 menit lalu', text: 'Terang-Nya bersinar di tengah kita. Selamat Natal dan Tahun Baru!', bg: '#EFD9DE', fg: '#B98190' }
+];
+var HASIL = {
+  tampil: { label: 'Tampil dengan foto', bg: '#DCEBE3', fg: '#1F5244' },
+  teks: { label: 'Tampil tanpa foto', bg: '#F6EAD0', fg: '#6A5222' },
+  sembunyi: { label: 'Disembunyikan', bg: '#EFE3E1', fg: '#6A2233' }
+};
+
+class Component extends DCLogic {
+  st() { return this.state && this.state.pending ? this.state : { pending: CONTOH.slice(), log: [], shown: 126, hidden: 2 }; }
+  // Produksi: socket.emit('moderasi:putuskan', { id, keputusan }) — server lalu mengirim ucapan:baru ke wall
+  decide(m, kind) {
+    var s = this.st();
+    this.setState({
+      pending: s.pending.filter((x) => x.id !== m.id),
+      log: [{ m: m, kind: kind }].concat(s.log).slice(0, 5),
+      shown: s.shown + (kind === 'sembunyi' ? 0 : 1),
+      hidden: s.hidden + (kind === 'sembunyi' ? 1 : 0)
+    });
+  }
+  undo(entry) {
+    var s = this.st();
+    this.setState({
+      pending: [entry.m].concat(s.pending),
+      log: s.log.filter((x) => x !== entry),
+      shown: s.shown - (entry.kind === 'sembunyi' ? 0 : 1),
+      hidden: s.hidden - (entry.kind === 'sembunyi' ? 1 : 0)
+    });
+  }
+  renderVals() {
+    var s = this.st();
+    return {
+      pendingCount: s.pending.length,
+      shownCount: s.shown,
+      hiddenCount: s.hidden,
+      hasPending: s.pending.length > 0,
+      isEmpty: s.pending.length === 0,
+      pending: s.pending.map((m) => ({
+        name: m.name,
+        time: m.time,
+        text: m.text,
+        photoLabel: 'Selfie dari ' + m.name,
+        silhouette: m.fg,
+        photoBg: { aspectRatio: '4 / 3', background: m.bg },
+        approve: () => this.decide(m, 'tampil'),
+        textOnly: () => this.decide(m, 'teks'),
+        hide: () => this.decide(m, 'sembunyi')
+      })),
+      log: s.log.map((entry) => ({
+        name: entry.m.name,
+        result: HASIL[entry.kind].label,
+        badge: { padding: '2px 10px', borderRadius: '999px', fontSize: '13px', fontWeight: 600, background: HASIL[entry.kind].bg, color: HASIL[entry.kind].fg },
+        undo: () => this.undo(entry)
+      })),
+      onRestore: () => this.setState({ pending: CONTOH.slice(), log: [], shown: 126, hidden: 2 })
+    };
+  }
+}
+</script>
+</body>
+</html>
