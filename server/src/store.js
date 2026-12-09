@@ -5,8 +5,8 @@ import path from 'node:path';
 /**
  * Status ucapan:
  * - tampil: ada di koleksi wall
- * - menunggu: membawa selfie, menunggu keputusan tim multimedia
- * - disembunyikan: ditolak tim multimedia
+ * - menunggu: membawa selfie, atau ditahan karena mode senyap aktif, menunggu keputusan tim multimedia
+ * - disembunyikan: ditolak tim multimedia, atau diturunkan otomatis karena mengandung kata kasar
  *
  * Keputusan moderasi: 'tampil' (dengan foto), 'teks' (tampil tanpa foto), 'sembunyi'.
  */
@@ -19,7 +19,13 @@ export const KEPUTUSAN = ['tampil', 'teks', 'sembunyi'];
 export class UcapanStore {
   constructor(dataFile) {
     this.dataFile = dataFile || null;
+    // Pengaturan (mode senyap, izin selfie) disimpan terpisah di samping file data
+    this.settingsFile = this.dataFile ? path.join(path.dirname(this.dataFile), 'pengaturan.json') : null;
     this.items = [];
+    // Mode senyap: semua ucapan baru ditahan dulu sampai disetujui tim multimedia
+    this.silent = false;
+    // Izin selfie: bila dimatikan, jemaat hanya bisa mengirim ucapan tanpa foto
+    this.selfieAllowed = true;
     this.saveTimer = null;
   }
 
@@ -33,6 +39,14 @@ export class UcapanStore {
     } catch (err) {
       if (err.code !== 'ENOENT') console.warn('[store] Gagal membaca data:', err.message);
     }
+    try {
+      const settings = JSON.parse(await fs.readFile(this.settingsFile, 'utf8'));
+      this.silent = settings?.silent === true;
+      // Pengaturan lama (sebelum ada izin selfie) dianggap mengizinkan selfie
+      this.selfieAllowed = settings?.selfie !== false;
+    } catch (err) {
+      if (err.code !== 'ENOENT') console.warn('[store] Gagal membaca pengaturan:', err.message);
+    }
   }
 
   get(id) {
@@ -44,17 +58,24 @@ export class UcapanStore {
     return this.items.filter((it) => it.status === 'tampil');
   }
 
-  /** Ucapan berfoto yang menunggu keputusan, yang terlama lebih dulu. */
+  /** Ucapan yang menunggu keputusan (berfoto atau ditahan mode senyap), yang terlama lebih dulu. */
   pending() {
     return this.items.filter((it) => it.status === 'menunggu');
   }
 
-  /** Keputusan moderasi terbaru, yang terbaru lebih dulu. */
-  recentDecisions(limit) {
+  /** Ucapan yang sudah disetujui tim multimedia, yang terbaru lebih dulu. Tanpa `limit`: semuanya. */
+  approved(limit) {
+    const list = this.items
+      .filter((it) => it.status === 'tampil' && it.keputusan && it.diputuskanPada)
+      .sort((a, b) => b.diputuskanPada.localeCompare(a.diputuskanPada));
+    return limit ? list.slice(0, limit) : list;
+  }
+
+  /** Semua ucapan yang disembunyikan (manual atau otomatis), yang terbaru lebih dulu. */
+  hidden() {
     return this.items
-      .filter((it) => it.keputusan && it.diputuskanPada)
-      .sort((a, b) => b.diputuskanPada.localeCompare(a.diputuskanPada))
-      .slice(0, limit);
+      .filter((it) => it.status === 'disembunyikan')
+      .sort((a, b) => (b.diputuskanPada || b.createdAt).localeCompare(a.diputuskanPada || a.createdAt));
   }
 
   counts() {
@@ -63,15 +84,50 @@ export class UcapanStore {
     return c;
   }
 
-  add({ nama, ucapan, foto = null }) {
+  /**
+   * Menambah ucapan.
+   * - `kataKasar` ({ kolom, kata }): kata kasar di isi ucapan. Ucapan langsung disembunyikan dan
+   *   tercatat di riwayat moderasi supaya bisa dibatalkan.
+   * - `namaDisamarkan` ({ asli, kata }): nama asli yang diganti karena mengandung kata kasar,
+   *   hanya untuk dilihat tim multimedia.
+   */
+  add({ nama, ucapan, foto = null, kataKasar = null, namaDisamarkan = null }) {
+    if (kataKasar) {
+      const now = new Date().toISOString();
+      const item = {
+        id: randomUUID(),
+        kunci: randomUUID(),
+        nama,
+        ucapan,
+        foto,
+        status: 'disembunyikan',
+        createdAt: now,
+        keputusan: 'sembunyi',
+        diputuskanPada: now,
+        fotoDibuang: true,
+        otomatis: true,
+        kataKasar,
+        namaDisamarkan,
+        // Efek tetap boleh, kecuali mode senyap aktif (nama belum boleh muncul sebelum disetujui)
+        ditahan: this.silent
+      };
+      this.items.push(item);
+      this.scheduleSave();
+      return item;
+    }
     const item = {
       id: randomUUID(),
+      // Rahasia pengirim: hanya ponsel pengirim yang boleh memantau ucapan ini dan menerima token efek baru
+      kunci: randomUUID(),
       nama,
       ucapan,
       foto,
-      status: foto ? 'menunggu' : 'tampil',
-      createdAt: new Date().toISOString()
+      status: foto || this.silent ? 'menunggu' : 'tampil',
+      createdAt: new Date().toISOString(),
+      namaDisamarkan
     };
+    // Ditandai supaya nama pengirim tidak muncul di wall (lewat efek) sebelum disetujui
+    if (!foto && this.silent) item.ditahan = true;
     this.items.push(item);
     this.scheduleSave();
     return item;
@@ -85,6 +141,26 @@ export class UcapanStore {
     item.diputuskanPada = new Date().toISOString();
     item.status = keputusan === 'sembunyi' ? 'disembunyikan' : 'tampil';
     item.fotoDibuang = keputusan !== 'tampil';
+    item.ditahan = false;
+    item.otomatis = false;
+    this.scheduleSave();
+    return item;
+  }
+
+  /**
+   * Menampilkan ucapan yang disembunyikan (manual atau otomatis) langsung ke wall.
+   * keputusan: 'tampil' (dengan foto bila masih ada) atau 'teks'.
+   */
+  restore(id, keputusan, fotoMasihAda) {
+    const item = this.get(id);
+    if (!item || item.status !== 'disembunyikan' || !['tampil', 'teks'].includes(keputusan)) return null;
+    if (item.foto && !fotoMasihAda(item.foto)) item.foto = null;
+    item.status = 'tampil';
+    item.keputusan = keputusan;
+    item.diputuskanPada = new Date().toISOString();
+    item.fotoDibuang = keputusan !== 'tampil';
+    item.otomatis = false;
+    item.ditahan = false;
     this.scheduleSave();
     return item;
   }
@@ -98,7 +174,11 @@ export class UcapanStore {
     item.keputusan = null;
     item.diputuskanPada = null;
     item.fotoDibuang = false;
+    // Keputusan otomatis dibatalkan: tim multimedia yang memutuskan (kataKasar tetap disimpan sebagai catatan)
+    item.otomatis = false;
     if (item.foto && !fotoMasihAda(item.foto)) item.foto = null;
+    // Efek hanya ditahan bila mode senyap sedang aktif (nama belum boleh muncul sebelum disetujui)
+    item.ditahan = !item.foto && this.silent;
     this.scheduleSave();
     return { item, sebelumnya };
   }
@@ -125,6 +205,30 @@ export class UcapanStore {
     }
     if (changed) this.scheduleSave();
     return keep;
+  }
+
+  /** Menyalakan atau mematikan mode senyap; disimpan segera. */
+  async setSilent(aktif) {
+    this.silent = aktif === true;
+    await this.saveSettings();
+  }
+
+  /** Mengizinkan atau menonaktifkan unggahan selfie; disimpan segera. */
+  async setSelfieAllowed(izinkan) {
+    this.selfieAllowed = izinkan === true;
+    await this.saveSettings();
+  }
+
+  async saveSettings() {
+    if (!this.settingsFile) return;
+    try {
+      await fs.mkdir(path.dirname(this.settingsFile), { recursive: true });
+      const tmp = `${this.settingsFile}.tmp`;
+      await fs.writeFile(tmp, JSON.stringify({ silent: this.silent, selfie: this.selfieAllowed }, null, 2));
+      await fs.rename(tmp, this.settingsFile);
+    } catch (err) {
+      console.error('[store] Gagal menyimpan pengaturan:', err.message);
+    }
   }
 
   scheduleSave() {
@@ -176,20 +280,31 @@ export class EffectTokens {
 
   /**
    * Memakai token untuk satu efek.
-   * Hasil: { nama } bila boleh, { expired: true } bila token tidak berlaku,
-   * atau { retryInMs } bila masih dalam masa cooldown.
+   * Hasil: { nama, itemId } bila boleh, { expired: true } bila token tidak berlaku,
+   * { retryInMs } bila masih dalam masa cooldown,
+   * atau { blocked: true } bila `isBlocked(itemId)` menolak (misalnya ucapan masih ditahan).
    */
-  use(token) {
+  use(token, isBlocked) {
     const entry = typeof token === 'string' ? this.tokens.get(token) : undefined;
     const now = Date.now();
     if (!entry || entry.expiresAt < now) {
       if (entry) this.tokens.delete(token);
       return { expired: true };
     }
+    if (isBlocked?.(entry.itemId)) return { blocked: true };
     const wait = entry.lastUsedAt + this.cooldownMs - now;
     if (wait > 0) return { retryInMs: wait };
     entry.lastUsedAt = now;
-    return { nama: entry.nama };
+    return { nama: entry.nama, itemId: entry.itemId };
+  }
+
+  /** Apakah ucapan ini masih punya token efek yang berlaku. */
+  hasItem(itemId) {
+    const now = Date.now();
+    for (const entry of this.tokens.values()) {
+      if (entry.itemId === itemId && entry.expiresAt >= now) return true;
+    }
+    return false;
   }
 
   /** Mencabut token milik ucapan yang disembunyikan tim multimedia. */

@@ -528,7 +528,8 @@ textarea {
   color: #1F5244;
 }
 
-.moderasi-note--sembunyi {
+.moderasi-note--sembunyi,
+.moderasi-note--otomatis {
   background: #EFE3E1;
   color: #6A2233;
 }
@@ -853,6 +854,164 @@ textarea {
 .mod-badge--sembunyi {
   background: #EFE3E1;
   color: #6A2233;
+}
+
+.mod-badge--otomatis {
+  background: #6A2233;
+  color: #FFF6EC;
+}
+
+.mod-history__desc {
+  margin: 0 0 10px;
+  font-size: 14px;
+}
+
+.mod-history__aksi {
+  margin-left: auto;
+  display: flex;
+  gap: 14px;
+}
+
+.mod-history__foto {
+  width: 56px;
+  height: 56px;
+  border-radius: 6px;
+  object-fit: cover;
+  margin: 4px 0;
+}
+
+.mod-history__more {
+  margin-top: 8px;
+}
+
+.mod-history__detail {
+  flex-basis: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-bottom: 2px;
+}
+
+.mod-history__ucapan {
+  font-size: 14px;
+  color: #5A4A2A;
+  overflow-wrap: anywhere;
+}
+
+.mod-kasar {
+  margin: 0;
+  font-size: 13px;
+  color: #6A2233;
+}
+
+.mod-silent {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  padding: 16px 20px;
+  border: 1.5px solid #E4D9C2;
+  border-radius: 10px;
+  background: var(--krem-input);
+}
+
+.mod-silent--aktif {
+  border-color: var(--anggur);
+  background: #F7ECEC;
+}
+
+.mod-silent__text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mod-silent__title {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-judul);
+  font-size: 20px;
+  color: var(--cemara);
+}
+
+.mod-silent__state {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #E7E2D6;
+  color: var(--teks-redup);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.mod-silent--aktif .mod-silent__state {
+  background: var(--anggur);
+  color: var(--krem);
+}
+
+.mod-silent__desc {
+  margin: 0;
+  max-width: 680px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--teks-redup);
+}
+
+.mod-switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 60px;
+  height: 34px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: #B9B3A4;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.mod-switch[aria-checked='true'] {
+  background: var(--anggur);
+}
+
+/* Sakelar izin selfie: hijau saat diizinkan (keadaan normal) */
+.mod-switch--izin[aria-checked='true'] {
+  background: var(--cemara);
+}
+
+.mod-switch:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.mod-switch:focus-visible {
+  outline: 3px solid var(--emas);
+  outline-offset: 2px;
+}
+
+.mod-switch__knob {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform 0.2s;
+}
+
+.mod-switch[aria-checked='true'] .mod-switch__knob {
+  transform: translateX(26px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mod-switch,
+  .mod-switch__knob {
+    transition: none;
+  }
 }
 
 /* ---------- /wall ---------- */

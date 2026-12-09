@@ -6,6 +6,7 @@ import express from 'express';
 import { Server } from 'socket.io';
 import { config } from './config.js';
 import { FotoStore } from './foto.js';
+import { pendeteksiDariConfig } from './kataKasar/index.js';
 import { RateLimiter } from './ratelimit.js';
 import { publicItem, setupRealtime } from './realtime.js';
 import { EffectTokens, UcapanStore } from './store.js';
@@ -20,6 +21,7 @@ await store.load();
 const tokens = new EffectTokens(config.effectTokenTtlMs, config.effectCooldownMs);
 const fotos = new FotoStore(config.fotoDir, config.fotoUploadTtlMs);
 await fotos.init();
+const kataKasar = pendeteksiDariConfig(config);
 const fotoLimiter = new RateLimiter(config.fotoRate.max, config.fotoRate.windowMs);
 
 const app = express();
@@ -41,6 +43,11 @@ app.get('/api/ucapan', (_req, res) => {
 app.post(
   '/api/foto',
   (req, res, next) => {
+    // Selfie dinonaktifkan tim multimedia: tolak sebelum badan request dibaca
+    if (!store.selfieAllowed) {
+      res.status(403).json({ ok: false, selfieNonaktif: true, error: 'Selfie sedang tidak diterima. Kirim ucapanmu tanpa foto.' });
+      return;
+    }
     if (!fotoLimiter.hit(req.ip)) {
       res.status(429).json({ ok: false, error: 'Terlalu banyak unggahan. Coba lagi beberapa menit lagi.' });
       return;
@@ -104,7 +111,7 @@ const server = http.createServer(app);
 const io = new Server(server, {
   cors: config.isProduction ? undefined : { origin: config.corsOrigin }
 });
-setupRealtime(io, { store, tokens, fotos, config });
+setupRealtime(io, { store, tokens, fotos, config, kataKasar });
 
 server.listen(config.port, () => {
   console.log(`[server] Salam Natal berjalan di http://localhost:${config.port} (${config.isProduction ? 'production' : 'development'})`);

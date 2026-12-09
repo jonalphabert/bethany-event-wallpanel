@@ -38,6 +38,12 @@ export const config = {
   fotoGraceMs: 10 * 60 * 1000,
   // PIN halaman /moderasi. Bila kosong, server membuat PIN sementara dan menuliskannya di log.
   moderasiPin: process.env.MODERASI_PIN || '',
+  // Daftar kata kasar tambahan, satu per baris: "kata" (kata utuh) atau "*kata*" (di mana pun dalam kata)
+  badwordsFile: process.env.BADWORDS_FILE || '',
+  // Pengganti nama pengirim yang mengandung kata kasar
+  namaPengganti: process.env.NAMA_PENGGANTI || 'Seseorang',
+  // Kata yang tidak boleh dianggap kasar, dipisah koma (misalnya nama jemaat yang mirip kata kasar)
+  badwordsAllow: (process.env.BADWORDS_ALLOW || '').split(',').map((k) => k.trim()).filter(Boolean),
   // Isi "1" bila server berada di balik reverse proxy (Caddy/Nginx) agar IP jemaat terbaca benar
   trustProxy: process.env.TRUST_PROXY === '1' || process.env.TRUST_PROXY === 'true'
 };

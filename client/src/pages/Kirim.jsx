@@ -41,11 +41,23 @@ export default function Kirim() {
   const uploadRef = useRef(null);
   const previewRef = useRef(null);
   const fotoSeq = useRef(0);
+  // Izin selfie dari tim multimedia; bila dimatikan, pilihan selfie disembunyikan
+  const [selfieAktif, setSelfieAktif] = useState(true);
+  // Pemberitahuan bila foto yang sudah dipilih dilepas karena selfie dinonaktifkan
+  const [selfieInfo, setSelfieInfo] = useState('');
 
   // Setelah terkirim: id ucapan dan kabar moderasi (null bila tanpa foto)
   const [itemId, setItemId] = useState(null);
+  // Rahasia pengirim untuk memantau kabar moderasi ucapan ini
+  const kunciRef = useRef(null);
   // menunggu | tampil | teks | sembunyi
   const [moderasi, setModerasi] = useState(null);
+  // Apakah ucapan terakhir dikirim bersama foto
+  const [berfoto, setBerfoto] = useState(false);
+  // Nama pengganti bila nama asli mengandung kata kasar
+  const [namaPengganti, setNamaPengganti] = useState(null);
+  // Ucapan yang diturunkan otomatis saat mode senyap: efek ikut ditahan
+  const [efekDitahan, setEfekDitahan] = useState(false);
 
   useEffect(() => {
     getSocket();
@@ -56,16 +68,56 @@ export default function Kirim() {
     };
   }, []);
 
+  // Pengaturan dari server: apakah selfie sedang diizinkan
+  useEffect(() => {
+    const socket = getSocket();
+    const terapkan = (d) => {
+      if (typeof d?.selfie === 'boolean') setSelfieAktif(d.selfie);
+    };
+    const ambil = async () => {
+      const res = await emitWithAck('pengaturan:ambil');
+      if (res.ok) terapkan(res);
+    };
+    ambil();
+    socket.on('pengaturan', terapkan);
+    socket.io.on('reconnect', ambil);
+    return () => {
+      socket.off('pengaturan', terapkan);
+      socket.io.off('reconnect', ambil);
+    };
+  }, []);
+
+  // Selfie dinonaktifkan saat foto sudah dipilih: foto dilepas, ucapan tetap bisa dikirim
+  useEffect(() => {
+    if (selfieAktif) {
+      setSelfieInfo('');
+      return;
+    }
+    if (foto.status === 'kosong') return;
+    hapusFoto();
+    setSelfieInfo('Selfie sedang tidak diterima, jadi fotomu dilepas. Ucapanmu tetap bisa dikirim tanpa foto.');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selfieAktif, foto.status]);
+
   // Kabar keputusan tim multimedia untuk ucapan berfoto
   useEffect(() => {
     if (!itemId) return undefined;
     const socket = getSocket();
     const onStatus = (d) => {
-      if (d?.id === itemId) setModerasi(d.status);
+      if (d?.id !== itemId) return;
+      setModerasi(d.status);
+      // Ucapan akhirnya disetujui: token efek baru menggantikan yang sudah dicabut atau habis
+      if (d.token) {
+        setToken(d.token);
+        setEffectStatus(null);
+        setEffectError('');
+        setCooldownEnd(0);
+        setEfekDitahan(false);
+      }
     };
     // Setelah tersambung ulang, minta kabar terbaru
     const onConnect = async () => {
-      const res = await emitWithAck('ucapan:pantau', { id: itemId });
+      const res = await emitWithAck('ucapan:pantau', { id: itemId, kunci: kunciRef.current });
       if (res.ok) setModerasi(res.status);
     };
     socket.on('ucapan:status', onStatus);
@@ -125,6 +177,7 @@ export default function Kirim() {
     if (fotoSeq.current !== seq || res.aborted) return;
     uploadRef.current = null;
     if (res.ok) setFoto({ status: 'siap', preview, fotoId: res.fotoId, progress: 1, error: '' });
+    else if (res.selfieNonaktif) setSelfieAktif(false);
     else setFoto({ status: 'gagal', preview, fotoId: null, progress: 0, error: res.error });
   }
 
@@ -200,9 +253,17 @@ export default function Kirim() {
       setEffect(null);
       setEffectStatus(null);
       setEffectError('');
+      kunciRef.current = res.kunci || null;
       setItemId(res.id);
-      setModerasi(res.menunggu ? 'menunggu' : null);
+      setModerasi(res.otomatis ? 'otomatis' : res.menunggu ? 'menunggu' : null);
+      setNamaPengganti(res.namaDisamarkan ? res.nama : null);
+      setEfekDitahan(!!res.efekDitahan);
+      setBerfoto(!!fotoId);
       setStatus('terkirim');
+    } else if (res.selfieNonaktif) {
+      // Selfie baru saja dinonaktifkan: foto dilepas, jemaat tinggal menekan Kirim lagi
+      setSelfieAktif(false);
+      setStatus('form');
     } else if (res.fotoGagal) {
       setFoto((f) => ({ ...f, status: 'gagal', fotoId: null, error: res.error }));
       setStatus('form');
@@ -224,6 +285,10 @@ export default function Kirim() {
     } else if (res.retryInMs) {
       // Server masih menghitung jeda (misalnya setelah memuat ulang halaman)
       startCooldown(res.retryInMs);
+    } else if (res.ditahan) {
+      // Ucapan masih ditahan mode senyap: efek bisa dicoba lagi setelah disetujui
+      setEffectStatus(null);
+      setEffectError(res.error);
     } else if (res.expired) {
       setEffectStatus('habis');
       setEffectError(res.error);
@@ -245,16 +310,26 @@ export default function Kirim() {
     setEffectError('');
     setCooldownEnd(0);
     setItemId(null);
+    kunciRef.current = null;
     setModerasi(null);
+    setBerfoto(false);
+    setNamaPengganti(null);
+    setEfekDitahan(false);
+    setSelfieInfo('');
     hapusFoto();
   }
 
   const disembunyikan = moderasi === 'sembunyi';
-  const effectLocked = effectStatus !== null || disembunyikan;
+  // Ucapan tanpa foto yang ditahan mode senyap belum boleh mengirim efek
+  const ditahan = (moderasi === 'menunggu' && !berfoto) || (moderasi === 'otomatis' && efekDitahan);
+  const effectLocked = effectStatus !== null || disembunyikan || ditahan;
   const sisaDetik = Math.max(1, Math.ceil((cooldownEnd - now) / 1000));
   const doneText = EFEK.find((f) => f.id === effect)?.done;
-  let effectHint = 'Pilih efek. Efek muncul di layar bersama namamu.';
+  let effectHint = moderasi === 'otomatis'
+    ? 'Ucapanmu tidak tampil, tetapi kamu tetap bisa meramaikan layar dengan efek.'
+    : 'Pilih efek. Efek muncul di layar bersama namamu.';
   if (disembunyikan) effectHint = 'Efek tidak tersedia untuk ucapan ini.';
+  else if (ditahan) effectHint = 'Efek bisa dikirim setelah ucapanmu disetujui.';
   else if (effectStatus === 'mengirim') effectHint = 'Mengirim efek…';
   else if (effectStatus === 'jeda') effectHint = `${doneText ? `${doneText} ` : ''}Efek berikutnya bisa dikirim dalam ${sisaDetik} detik.`;
   else if (effectError) effectHint = effectError;
@@ -323,76 +398,88 @@ export default function Kirim() {
                 </div>
               </div>
 
-              <section className="field" aria-labelledby="selfie-judul">
-                <h2 id="selfie-judul" className="label label--heading">
-                  Selfie <span className="label__opt">(opsional)</span>
-                </h2>
-                <input
-                  ref={inputRef}
-                  className="visually-hidden"
-                  type="file"
-                  accept="image/*"
-                  tabIndex={-1}
-                  aria-hidden="true"
-                  onChange={pilihFoto}
-                />
+              {selfieAktif ? (
+                <section className="field" aria-labelledby="selfie-judul">
+                  <h2 id="selfie-judul" className="label label--heading">
+                    Selfie <span className="label__opt">(opsional)</span>
+                  </h2>
+                  <input
+                    ref={inputRef}
+                    className="visually-hidden"
+                    type="file"
+                    accept="image/*"
+                    tabIndex={-1}
+                    aria-hidden="true"
+                    onChange={pilihFoto}
+                  />
 
-                {foto.status === 'kosong' ? (
-                  <button type="button" className="selfie-add" disabled={sending} onClick={() => inputRef.current?.click()}>
-                    <span className="selfie-add__icon"><CameraIcon /></span>
-                    <span className="selfie-add__text">
-                      <span className="selfie-add__title">Tambah selfie</span>
-                      <span className="selfie-add__hint">Kamera depan atau galeri. Fotomu tampil di kartu bersama ucapan.</span>
-                    </span>
-                  </button>
-                ) : (
-                  <div className="selfie-card">
-                    <PolaroidThumb src={foto.preview} dim={foto.status === 'gagal'} />
-                    <div className="selfie-card__body">
-                      {foto.status === 'mengunggah' && (
-                        <>
-                          <span className="selfie-card__title">{foto.preview ? 'Mengompres dan mengunggah…' : 'Menyiapkan foto…'}</span>
-                          <div className="progress" role="progressbar" aria-label="Unggahan foto" aria-valuemin={0} aria-valuemax={100} aria-valuenow={persen}>
-                            <div className="progress__bar" style={{ width: `${persen}%` }} />
-                          </div>
-                          <span className="selfie-card__hint">{persen}% · Kamu bisa lanjut menulis.</span>
-                        </>
-                      )}
-                      {foto.status === 'siap' && (
-                        <>
-                          <span className="selfie-card__title">
-                            <CheckIcon /> Selfie terpasang
-                          </span>
-                          <span className="selfie-card__hint">Fotomu tampil di layar gereja setelah diperiksa tim multimedia.</span>
-                        </>
-                      )}
-                      {foto.status === 'gagal' && (
-                        <>
-                          <span className="selfie-card__title selfie-card__title--error" role="alert">Foto belum terunggah.</span>
-                          <span className="selfie-card__hint">{foto.error} Ucapanmu tetap bisa dikirim tanpa foto.</span>
-                        </>
-                      )}
-                      <div className="selfie-card__actions">
-                        {foto.status === 'siap' && (
+                  {foto.status === 'kosong' ? (
+                    <button type="button" className="selfie-add" disabled={sending} onClick={() => inputRef.current?.click()}>
+                      <span className="selfie-add__icon"><CameraIcon /></span>
+                      <span className="selfie-add__text">
+                        <span className="selfie-add__title">Tambah selfie</span>
+                        <span className="selfie-add__hint">Kamera depan atau galeri. Fotomu tampil di kartu bersama ucapan.</span>
+                      </span>
+                    </button>
+                  ) : (
+                    <div className="selfie-card">
+                      <PolaroidThumb src={foto.preview} dim={foto.status === 'gagal'} />
+                      <div className="selfie-card__body">
+                        {foto.status === 'mengunggah' && (
                           <>
-                            <button type="button" className="text-btn" disabled={sending} onClick={() => inputRef.current?.click()}>Ganti foto</button>
-                            <button type="button" className="text-btn" disabled={sending} onClick={hapusFoto}>Hapus</button>
+                            <span className="selfie-card__title">{foto.preview ? 'Mengompres dan mengunggah…' : 'Menyiapkan foto…'}</span>
+                            <div className="progress" role="progressbar" aria-label="Unggahan foto" aria-valuemin={0} aria-valuemax={100} aria-valuenow={persen}>
+                              <div className="progress__bar" style={{ width: `${persen}%` }} />
+                            </div>
+                            <span className="selfie-card__hint">{persen}% · Kamu bisa lanjut menulis.</span>
                           </>
                         )}
-                        {foto.status === 'mengunggah' && (
-                          <button type="button" className="text-btn" onClick={hapusFoto}>{sending ? 'Kirim tanpa foto' : 'Batal'}</button>
+                        {foto.status === 'siap' && (
+                          <>
+                            <span className="selfie-card__title">
+                              <CheckIcon /> Selfie terpasang
+                            </span>
+                            <span className="selfie-card__hint">Fotomu tampil di layar gereja setelah diperiksa tim multimedia.</span>
+                          </>
                         )}
                         {foto.status === 'gagal' && (
                           <>
-                            <button type="button" className="text-btn" onClick={cobaLagiFoto}>{blobRef.current ? 'Coba lagi' : 'Pilih foto lain'}</button>
-                            <button type="button" className="text-btn" onClick={hapusFoto}>Kirim tanpa foto</button>
+                            <span className="selfie-card__title selfie-card__title--error" role="alert">Foto belum terunggah.</span>
+                            <span className="selfie-card__hint">{foto.error} Ucapanmu tetap bisa dikirim tanpa foto.</span>
                           </>
                         )}
+                        <div className="selfie-card__actions">
+                          {foto.status === 'siap' && (
+                            <>
+                              <button type="button" className="text-btn" disabled={sending} onClick={() => inputRef.current?.click()}>Ganti foto</button>
+                              <button type="button" className="text-btn" disabled={sending} onClick={hapusFoto}>Hapus</button>
+                            </>
+                          )}
+                          {foto.status === 'mengunggah' && (
+                            <button type="button" className="text-btn" onClick={hapusFoto}>{sending ? 'Kirim tanpa foto' : 'Batal'}</button>
+                          )}
+                          {foto.status === 'gagal' && (
+                            <>
+                              <button type="button" className="text-btn" onClick={cobaLagiFoto}>{blobRef.current ? 'Coba lagi' : 'Pilih foto lain'}</button>
+                              <button type="button" className="text-btn" onClick={hapusFoto}>Kirim tanpa foto</button>
+                            </>
+                          )}
+                        </div>
                       </div>
                     </div>
+                  )}
+                </section>
+              ) : (
+                selfieInfo && (
+                  <div className="moderasi-note moderasi-note--teks" role="status">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="M12 8 v4.5 M12 16 h.01" />
+                    </svg>
+                    <span>{selfieInfo}</span>
                   </div>
-                )}
-              </section>
+                )
+              )}
 
               {status === 'gagal' && (
                 <div className="alert" role="alert">
@@ -418,15 +505,34 @@ export default function Kirim() {
             </form>
           ) : (
             <div className="done" role="status">
-              <Envelope foto={moderasi ? foto.preview : null} />
+              <Envelope foto={moderasi && berfoto ? foto.preview : null} />
               <div className="done__text">
-                <h1 className="title title--done">Ucapanmu sudah masuk antrean. Selamat Natal!</h1>
-                <p className="muted">
-                  {moderasi ? 'Ucapan dan fotomu tampil di layar setelah disetujui.' : 'Nantikan namamu tampil di layar gereja.'}
-                </p>
+                {moderasi === 'otomatis' ? (
+                  <h1 className="title title--done">Ucapanmu belum bisa ditampilkan.</h1>
+                ) : (
+                  <>
+                    <h1 className="title title--done">Ucapanmu sudah masuk antrean. Selamat Natal!</h1>
+                    <p className="muted">
+                      {!moderasi
+                        ? 'Nantikan namamu tampil di layar gereja.'
+                        : berfoto
+                          ? 'Ucapan dan fotomu tampil di layar setelah disetujui.'
+                          : 'Ucapanmu tampil di layar setelah disetujui.'}
+                    </p>
+                  </>
+                )}
               </div>
 
-              {moderasi && <ModerasiNote status={moderasi} />}
+              {moderasi && <ModerasiNote status={moderasi} berfoto={berfoto} />}
+              {namaPengganti && (
+                <div className="moderasi-note moderasi-note--teks" aria-live="polite">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 8 v4.5 M12 16 h.01" />
+                  </svg>
+                  <span>Namamu ditampilkan sebagai “{namaPengganti}” karena mengandung kata yang kurang pantas.</span>
+                </div>
+              )}
 
               <section className="effects" aria-labelledby="ramai-judul">
                 <div className="effects__head">
@@ -467,10 +573,12 @@ const MODERASI_TEKS = {
   menunggu: 'Sedang diperiksa tim multimedia. Biasanya kurang dari satu menit.',
   tampil: 'Disetujui! Ucapan dan fotomu sudah tampil di layar gereja.',
   teks: 'Ucapanmu tampil di layar tanpa foto.',
-  sembunyi: 'Ucapan ini tidak ditampilkan oleh tim multimedia.'
+  sembunyi: 'Ucapan ini tidak ditampilkan oleh tim multimedia.',
+  otomatis: 'Ucapan ini tidak ditampilkan karena mengandung kata yang kurang pantas. Yuk tulis ucapan lain yang membangun.'
 };
 
-function ModerasiNote({ status }) {
+function ModerasiNote({ status, berfoto }) {
+  const teks = status === 'tampil' && !berfoto ? 'Disetujui! Ucapanmu sudah tampil di layar gereja.' : MODERASI_TEKS[status];
   return (
     <div className={`moderasi-note moderasi-note--${status}`} aria-live="polite">
       {status === 'tampil' ? (
@@ -481,7 +589,7 @@ function ModerasiNote({ status }) {
           {status === 'menunggu' ? <path d="M12 7 v5 l3 2" /> : <path d="M12 8 v4.5 M12 16 h.01" />}
         </svg>
       )}
-      <span>{MODERASI_TEKS[status]}</span>
+      <span>{teks}</span>
     </div>
   );
 }
