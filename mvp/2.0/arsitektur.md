@@ -57,7 +57,7 @@ flowchart LR
 | HTTP API | Node.js 22, Express, Zod | Akun, event, tampilan, unggah, moderator, ekspor, tagihan, webhook |
 | Realtime | Socket.IO + `@socket.io/redis-adapter` | Ucapan, efek, moderasi, sinyal layar |
 | Worker | BullMQ di atas Redis | Proses gambar (sharp), buat PDF/PNG cetak, rekap, ZIP, pembersihan |
-| PostgreSQL 16 | Kysely atau Drizzle untuk query, migrasi berbasis SQL | Akun, event, ucapan, moderasi, tagihan |
+| PostgreSQL 16 | Kysely atau Drizzle untuk query, migrasi SQL di [`server/migrasi/`](../../server/migrasi/README.md) | Akun, event, ucapan, moderasi, tagihan |
 | Redis 7 | | Sesi moderator, token efek, jeda, rate limit, status layar, mode latihan, antrean tugas, adapter Socket.IO |
 | Object storage | S3-compatible (Cloudflare R2 disarankan, tanpa biaya egress) | Foto selfie, latar, file cetak, rekap |
 | CDN | Cloudflare | Menyajikan aset statis dan gambar dengan cache panjang |
@@ -84,7 +84,7 @@ server/src/
 │   ├── ekspor/        File cetak dan rekap (memasukkan tugas ke worker)
 │   └── tagihan/       Paket, kredit, pesanan, webhook
 ├── kataKasar/         Dipindah apa adanya dari MVP 1
-├── db/                Koneksi, migrasi, repository per tabel
+├── db/                Koneksi dan repository per tabel (migrasi ada di server/migrasi/)
 ├── realtime/          Pendaftaran handler Socket.IO per modul
 ├── worker/            Entry point worker dan prosesor tugas
 └── index.ts           Membaca ROLE lalu menjalankan api, realtime, worker, atau semuanya

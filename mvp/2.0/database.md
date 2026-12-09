@@ -1,6 +1,6 @@
 # Desain database MVP 2.0
 
-Bagian dari [PRD MVP 2.0](PRD.md). DDL lengkap ada di [`schema.sql`](schema.sql) dan sudah diuji di PostgreSQL 16.
+Bagian dari [PRD MVP 2.0](PRD.md). DDL ada di folder migrasi [`server/migrasi/`](../../server/migrasi/README.md), satu berkas per tabel, dan sudah diuji di PostgreSQL 16 (naik, turun, lalu naik lagi).
 
 ## 1. Pilihan penyimpanan
 
@@ -248,4 +248,4 @@ Skrip satu kali `server/scripts/impor-mvp1.ts`:
 4. Mengunggah isi folder `foto/` ke `foto/{eventId}/{sha256}.webp` dan membuat baris `foto`. Nama file MVP 1 sudah berupa SHA-256, jadi tautan tetap konsisten.
 5. Membuat satu moderator dari `MODERASI_PIN` lama supaya tim multimedia bisa langsung masuk.
 
-Migrasi skema berikutnya memakai berkas SQL bernomor (`db/migrasi/0001_awal.sql`, …). Berkas `schema.sql` di folder ini adalah keadaan awal yang menjadi `0001`.
+Perubahan skema berikutnya ditulis sebagai berkas migrasi baru di [`server/migrasi/`](../../server/migrasi/README.md), mengikuti aturan di README folder itu.

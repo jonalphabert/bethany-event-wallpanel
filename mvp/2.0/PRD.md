@@ -6,7 +6,7 @@
 | Versi dokumen | 0.1 · 9 Desember 2026 |
 | Pemilik produk | Jonathan Alphabert |
 | Desain | Halaman "MVP 2 · Produk multi-event" di [kanvas desain](../design/README.md) |
-| Dokumen terkait | [Arsitektur](arsitektur.md) · [Desain database](database.md) · [`schema.sql`](schema.sql) · [MVP 1.0](../1.0/README.md) |
+| Dokumen terkait | [Arsitektur](arsitektur.md) · [Desain database](database.md) · [Migrasi database](../../server/migrasi/README.md) · [MVP 1.0](../1.0/README.md) |
 
 "Layar Ucapan" masih nama kerja. Bagian bertanda **[PERLU DIPUTUSKAN]** dikumpulkan di [Pertanyaan terbuka](#13-pertanyaan-terbuka).
 
