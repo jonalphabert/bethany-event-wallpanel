@@ -1,5 +1,7 @@
 # Desain Salam Natal
 
+Bagian dari [dokumentasi MVP](../README.md). Perilaku produk MVP 1 ada di [`../1.0/`](../1.0/README.md), rencana MVP 2 ada di [`../2.0/`](../2.0/PRD.md).
+
 Desain website ucapan Natal untuk layar LED gereja. Jemaat mengirim ucapan dari ponsel (`/kirim`), lalu ucapan diterima secara real-time lewat Socket.IO dan ditampilkan bergiliran di wallpanel (`/wall`).
 
 Folder ini berisi sumber kanvas desain (artboard `.dc.html` dan indeks `canvas.json`). Berkas-berkas ini adalah mockup dan prototipe desain, bukan kode produksi. Artboard memerlukan runtime kanvas Design untuk dirender (`support.js`), jadi tidak bisa dibuka langsung di peramban.

@@ -3,7 +3,7 @@
 server/data
 .git
 .gitignore
-design
+mvp
 *.log
 .env
 .env.*
